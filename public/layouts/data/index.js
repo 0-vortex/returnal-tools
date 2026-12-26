@@ -1,0 +1,227 @@
+// Generated
+(window.SRV = window.SRV || { biomes: {} }).index = {
+ "built": "24 Dec 2026",
+ "biomes": [
+  {
+   "slug": "overgrown-ruins",
+   "name": "Overgrown Ruins",
+   "layouts": 384,
+   "listed": 300,
+   "defaults": 84,
+   "bytes": 3516036
+  },
+  {
+   "slug": "crimson-wastes",
+   "name": "Crimson Wastes",
+   "layouts": 203,
+   "listed": 200,
+   "defaults": 3,
+   "bytes": 1457701
+  },
+  {
+   "slug": "derelict-citadel",
+   "name": "Derelict Citadel",
+   "layouts": 201,
+   "listed": 200,
+   "defaults": 1,
+   "bytes": 1255708
+  },
+  {
+   "slug": "echoing-ruins",
+   "name": "Echoing Ruins",
+   "layouts": 301,
+   "listed": 300,
+   "defaults": 1,
+   "bytes": 1984160
+  },
+  {
+   "slug": "fractured-wastes",
+   "name": "Fractured Wastes",
+   "layouts": 201,
+   "listed": 200,
+   "defaults": 1,
+   "bytes": 1477839
+  },
+  {
+   "slug": "abyssal-scar",
+   "name": "Abyssal Scar",
+   "layouts": 202,
+   "listed": 200,
+   "defaults": 2,
+   "bytes": 1546291
+  }
+ ],
+ "groups": [
+  {
+   "key": "malignant",
+   "label": "malignant"
+  },
+  {
+   "key": "healing",
+   "label": "healing (Silphium)"
+  },
+  {
+   "key": "maxhealth",
+   "label": "max health (Resin)"
+  },
+  {
+   "key": "obolites",
+   "label": "obolites"
+  },
+  {
+   "key": "clarity",
+   "label": "Clarity"
+  },
+  {
+   "key": "calibrators",
+   "label": "calibrators"
+  },
+  {
+   "key": "parasites",
+   "label": "parasites"
+  },
+  {
+   "key": "artifacts",
+   "label": "artifacts"
+  },
+  {
+   "key": "consumables",
+   "label": "consumables"
+  },
+  {
+   "key": "weapons",
+   "label": "weapons"
+  },
+  {
+   "key": "keys",
+   "label": "keys"
+  },
+  {
+   "key": "chests",
+   "label": "chests"
+  },
+  {
+   "key": "elites",
+   "label": "elite enemy spots"
+  },
+  {
+   "key": "door_main",
+   "label": "doors"
+  },
+  {
+   "key": "door_optional",
+   "label": "optional doors"
+  },
+  {
+   "key": "door_locked",
+   "label": "locked doors"
+  },
+  {
+   "key": "door_arena",
+   "label": "arena doors"
+  },
+  {
+   "key": "door_exit",
+   "label": "biome exit doors"
+  },
+  {
+   "key": "door_boss",
+   "label": "boss doorways"
+  },
+  {
+   "key": "other",
+   "label": "other things"
+  }
+ ],
+ "counts": [
+  {
+   "key": "fights",
+   "label": "rooms that lock down"
+  },
+  {
+   "key": "fights_maybe",
+   "label": "rooms that may lock down"
+  },
+  {
+   "key": "enemies_min",
+   "label": "enemy spawn points, min"
+  },
+  {
+   "key": "enemies_max",
+   "label": "enemy spawn points, max"
+  },
+  {
+   "key": "elites",
+   "label": "elite enemy spots"
+  },
+  {
+   "key": "hazard_rooms_min",
+   "label": "rooms with hazards, min"
+  },
+  {
+   "key": "hazard_rooms_max",
+   "label": "rooms with hazards, max"
+  },
+  {
+   "key": "malignant",
+   "label": "malignant"
+  },
+  {
+   "key": "healing",
+   "label": "healing (Silphium)"
+  },
+  {
+   "key": "maxhealth",
+   "label": "max health (Resin)"
+  },
+  {
+   "key": "obolites",
+   "label": "obolites"
+  },
+  {
+   "key": "clarity",
+   "label": "Clarity"
+  },
+  {
+   "key": "calibrators",
+   "label": "calibrators"
+  },
+  {
+   "key": "parasites",
+   "label": "parasites"
+  },
+  {
+   "key": "artifacts",
+   "label": "artifacts"
+  },
+  {
+   "key": "consumables",
+   "label": "consumables"
+  },
+  {
+   "key": "weapons",
+   "label": "weapons"
+  },
+  {
+   "key": "keys",
+   "label": "keys"
+  },
+  {
+   "key": "chests",
+   "label": "chests"
+  },
+  {
+   "key": "grapple",
+   "label": "pickups on grapple spots"
+  },
+  {
+   "key": "reward_rooms",
+   "label": "reward rooms"
+  },
+  {
+   "key": "shops",
+   "label": "shops"
+  }
+ ],
+ "v": "4798882237"
+};

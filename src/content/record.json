@@ -1,0 +1,72 @@
+[
+ {
+  "id": "T01",
+  "area": "Save editor",
+  "title": "Game loads a save this site wrote: FOV 15 to 25",
+  "change": "SaveProfile.sav: FOVModifier 15 -> 25; suspend files kept",
+  "date": "2026-12-20",
+  "result": "worked",
+  "outcome": "The game loaded it without complaint and kept everything else. FOV read 15 because it was checked in Settings > Graphics, which puts anything above 15 back to 15.",
+  "source": "README.md#experiments"
+ },
+ {
+  "id": "T01b",
+  "area": "Save editor",
+  "title": "FOV above the Graphics slider's top: 60",
+  "change": "SaveProfile.sav: FOVModifier = 60",
+  "date": "2026-12-20",
+  "result": "worked",
+  "outcome": "The view was wider right away and FOV 60 held through two restarts. Opening Settings > Graphics puts FOV back to 15 and the game saves that.",
+  "source": "README.md#experiments"
+ },
+ {
+  "id": "T09",
+  "area": "Save editor",
+  "title": "Start offline",
+  "change": "SaveProfile.sav: bStartOnline = 0",
+  "date": "2026-12-20",
+  "result": "worked",
+  "outcome": "The game kept bStartOnline = 0 and plays disconnected. The settings still show Start Online as on; going online again is not tested.",
+  "source": "README.md#experiments"
+ },
+ {
+  "id": "T02",
+  "area": "Save editor",
+  "title": "Pre-order suit from the suit field alone",
+  "change": "SaveProfile.sav: PlayerSuitType = DLC_Prototype, no PSN link, before the big dog",
+  "date": "2026-12-20",
+  "result": "failed",
+  "outcome": "The game kept the field through a cycle restart and a death, but Selene wore the default suit. The ship, with the suit locker, was still shut.",
+  "source": "README.md#experiments"
+ },
+ {
+  "id": "T10",
+  "area": "Save editor",
+  "title": "Pre-order suits, past the big dog",
+  "change": "SaveProfile.sav: mod 38's story progress up to the big dog (flags, tutorials, ship intro, pistol unlocks), PSNLinkData Linked with placeholder ids, PlayerSuitType = DLC_Prototype",
+  "date": "2026-12-20",
+  "result": "worked",
+  "outcome": "Selene wore the Prototype suit, the second in the ship's suit locker; the third, DLC_Tactical, could be picked too. The game saved the choice and kept the placeholder link.",
+  "source": "README.md#experiments"
+ },
+ {
+  "id": "T04",
+  "area": "Save editor",
+  "title": "Ether at the in-game maximum: 30",
+  "change": "SaveProfile.sav: SocialPlayerState.Clarity = 30",
+  "date": null,
+  "result": "untested",
+  "outcome": "Not run yet.",
+  "source": "README.md#experiments"
+ },
+ {
+  "id": "T06",
+  "area": "Save editor",
+  "title": "Grapnel on a first run",
+  "change": "SaveProfile.sav: ability GA_HookShot_C in InventoryData.GameplayAbilities",
+  "date": null,
+  "result": "untested",
+  "outcome": "Not run yet.",
+  "source": "README.md#experiments"
+ }
+]
