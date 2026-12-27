@@ -1,6 +1,6 @@
 {
   "name": "@0-vortex/returnal-tools",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Fan-made Returnal tools in the browser: a save editor, story layouts and Tower layouts",
   "private": true,
   "sideEffects": false,

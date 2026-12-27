@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.1.1](https://github.com/0-vortex/returnal-tools/compare/v1.1.0...v1.1.1) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* steady tables, and every page usable by keyboard and screen reader ([051bc86](https://github.com/0-vortex/returnal-tools/commit/051bc86c27ea9fdddc9f72e0221709b40e8cc601))
+
 ## [1.1.0](https://github.com/0-vortex/returnal-tools/compare/v1.0.0...v1.1.0) (2026-12-27)
 
 ### 🍕 Features
