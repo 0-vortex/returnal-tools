@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.1.0](https://github.com/0-vortex/returnal-tools/compare/v1.0.0...v1.1.0) (2026-12-27)
+
+### 🍕 Features
+
+* link previews, a security policy, and Mods and GitHub links ([3d794f3](https://github.com/0-vortex/returnal-tools/commit/3d794f3a6b5582d6efeca7900745dd2f92f1cfa4))
+
 ## 1.0.0 (2026-12-27)
 
 ### 🍕 Features
