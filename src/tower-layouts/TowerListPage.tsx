@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AddFilter, Chip, FilterChips, SearchBox, SetPicker, Toggle, addFilter } from '~/layout-viewer/ListControls'
+import { AddFilter, Chip, FilterChips, SearchBox, SetPicker, Tally, Toggle, addFilter } from '~/layout-viewer/ListControls'
 import { CopyButton, Frame, OpenAbout } from '~/layout-viewer/Frame'
-import { LayoutTable, PAGE } from '~/layout-viewer/LayoutTable'
+import { LayoutTable, PAGE, columnWidths } from '~/layout-viewer/LayoutTable'
 import { RoomCard } from '~/layout-viewer/RoomCard'
 import { StepPicker } from '~/layout-viewer/StepPicker'
 import { setHash, storage, usePrefs } from '~/layout-viewer/browser'
@@ -37,7 +37,7 @@ import { type LayoutMark, RATED_AS, type Ratings, mergeRatings, parseRatings, ra
 const REMEMBERED = 'srv-tower-list'
 const FILTER_OPS: Op[] = ['le', 'ge', 'eq']
 const NEXT_MARK: Record<LayoutMark | '', LayoutMark | ''> = { '': 'pick', pick: 'reject', reject: '' }
-const MARK_TEXT: Record<LayoutMark | '', string> = { '': '·', pick: '★ pick', reject: '✕ reject' }
+const MARK_TEXT: Record<LayoutMark | '', string> = { '': '☆', pick: '★ pick', reject: '✕ reject' }
 
 /** The filters in the address, else the last ones used; a first visit opens on phase 1's climb. */
 function firstFilters(list: TowerList) {
@@ -93,13 +93,22 @@ export function TowerListPage({ list }: { list: TowerList }) {
   )
   const column = useMemo(() => new Map(all.map((c) => [c.key, c])), [all])
 
-  // the layouts the phase and orb picks keep: the type row and the columns come from them
+  // the same columns in every phase: those that vary anywhere in the list
+  const { shown, widths } = useMemo(() => {
+    const plain = towerColumns(list, [], {})
+    const shown = new Set(plain.filter((c) => ALWAYS_SHOWN.has(c.key) || list.rows.some((l) => c.get(l) !== c.get(list.rows[0]))).map((c) => c.key))
+    // the widths don't wait for the ratings: those fit under their heading
+    const measured = plain.filter((c) => shown.has(c.key)).map((c) => (c.key === 'rating' ? { ...c, show: () => '' } : c))
+    return { shown, widths: columnWidths(measured, list.rows) }
+  }, [list])
+  const cols = useMemo(() => all.filter((c) => shown.has(c.key)), [all, shown])
+
+  // the layouts the phase and orb picks keep: the type row comes from them
   const { phases, orb } = f
   const scope = useMemo(() => {
     const folder = folderOf(orb)
     const rows = list.rows.filter((l) => (!phases.size || phases.has(l.phase)) && l.folder === folder)
     // a column is shown only if it varies
-    const varies = new Set(towerColumns(list, [], {}).filter((c) => !ALWAYS_SHOWN.has(c.key) && rows.some((l) => c.get(l) !== c.get(rows[0]))).map((c) => c.key))
     // the room types these climbs have, and their rooms
     const having = new Map<string, { climbs: number; rooms: Set<string> }>()
     for (const l of rows) {
@@ -110,9 +119,18 @@ export function TowerListPage({ list }: { list: TowerList }) {
       }
       l.types.forEach((t, k) => having.get(t)?.rooms.add(l.names[k]))
     }
-    return { rows, varies, types: [...having].filter(([t]) => !ALWAYS.has(t)).sort((a, b) => b[1].climbs - a[1].climbs) }
+    return { rows, types: [...having].filter(([t]) => !ALWAYS.has(t)).sort((a, b) => b[1].climbs - a[1].climbs) }
   }, [list, phases, orb])
-  const cols = useMemo(() => all.filter((c) => ALWAYS_SHOWN.has(c.key) || scope.varies.has(c.key)), [all, scope])
+  // the most each count can be, for the room it keeps
+  const most = useMemo(() => {
+    const phase = new Map<string, number>()
+    const folder = new Map<string, number>()
+    for (const l of list.rows) {
+      phase.set(l.phase, (phase.get(l.phase) ?? 0) + 1)
+      folder.set(l.folder, (folder.get(l.folder) ?? 0) + 1)
+    }
+    return { phase, folder }
+  }, [list])
 
   const matches = useMemo(() => matcher(f, column, scores, marks), [f, column, scores, marks])
   const rows = useMemo(() => sortRows(list, list.rows.filter((l) => matches(l)), f.sort, column), [list, matches, f.sort, column])
@@ -142,7 +160,7 @@ export function TowerListPage({ list }: { list: TowerList }) {
         <h1>Tower layouts</h1>
         <SetPicker
           label="Phase"
-          sets={list.phases.map((x) => ({ key: x.key, label: x.name, title: x.name, n: byPhase.get(x.key) ?? 0 }))}
+          sets={list.phases.map((x) => ({ key: x.key, label: x.name, title: x.name, n: byPhase.get(x.key) ?? 0, most: most.phase.get(x.key) ?? 0 }))}
           picked={f.phases}
           onPick={(picked) => change({ phases: picked, steps: new Map() })}
         />
@@ -153,14 +171,14 @@ export function TowerListPage({ list }: { list: TowerList }) {
           options={ORBS.map((x) => [
             x.key,
             <>
-              {x.label} <span className="n">{count(byFolder.get(x.folder) ?? 0)}</span>
+              {x.label} <Tally n={byFolder.get(x.folder) ?? 0} most={most.folder.get(x.folder) ?? 0} />
             </>,
             x.title,
           ])}
           onPick={(next) => next !== f.orb && change({ orb: next, steps: new Map() })}
         />
       </div>
-      <main className="split">
+      <div className="work split">
         <div className="controls">
           <Toggle<MarksShown>
             label="Show"
@@ -186,9 +204,12 @@ export function TowerListPage({ list }: { list: TowerList }) {
           </CopyButton>
         </div>
         <div className="chips">
+          <p className="count" role="status">
+            {`${count(rows.length)} of ${count(scope.rows.length)} layouts${hidden ? ` · ${count(hidden)} hidden by your exclusions` : ''}`}
+          </p>
           <FilterChips filters={f.numbers} column={column} onChange={(numbers) => change({ numbers })} />
           {inOrder(f.steps).map(([i, name]) => (
-            <Chip key={i} step title={`Remove: ${name === GAP ? 'no room (the fork)' : name}`} onRemove={() => change({ steps: withStep(f.steps, i, name) })}>
+            <Chip key={i} title={`Remove: ${name === GAP ? 'no room (the fork)' : name}`} onRemove={() => change({ steps: withStep(f.steps, i, name) })}>
               {`Step ${i + 1}: `}
               <b>{slotLabel(name)}</b>
             </Chip>
@@ -206,7 +227,9 @@ export function TowerListPage({ list }: { list: TowerList }) {
           )}
         </div>
         <details className="picker" open>
-          <summary>Climb steps</summary>
+          <summary>
+            <h2>Climb steps</h2>
+          </summary>
           <div className="steps">
             <details className="types" open={Object.keys(types).length > 0}>
               <summary title="The share is how many of these climbs have a room of the type.">Rate whole room types</summary>
@@ -233,6 +256,8 @@ export function TowerListPage({ list }: { list: TowerList }) {
           </div>
         </details>
         <LayoutTable<TowerRow>
+          label="Tower of Sisyphus layouts"
+          widths={widths}
           cols={cols}
           rows={rows}
           limit={limit}
@@ -243,15 +268,13 @@ export function TowerListPage({ list }: { list: TowerList }) {
           onMore={() => setLimit((n) => n + PAGE)}
         />
         <footer>
-          <div className="count">
-            {`${count(rows.length)} of ${count(scope.rows.length)} layouts${hidden ? ` · ${count(hidden)} hidden by your exclusions` : ''} · click a row to open its map in a new tab`}
-          </div>
+          <div className="note">Click a row to open its map in a new tab.</div>
           <div className="credit">
             Ratings stay in this browser until you copy them. <OpenAbout>About</OpenAbout>
           </div>
         </footer>
         <ImportRatings ref={importer} onImport={(text) => changeRatings((r) => mergeRatings(r, parseRatings(text)))} />
-      </main>
+      </div>
     </Frame>
   )
 }
@@ -296,7 +319,7 @@ function ClimbSteps({ list, f, matches, scores, ratings, onPick, onRate }: Steps
         title: cards ? title : `${title} · ${says}`,
         card: (
           <div key={name} className={['towercard', s.picked === name && 'on', rating && `r-${rating}`].filter(Boolean).join(' ')}>
-            <button type="button" className="pickbtn" title={title} onClick={() => onPick(s.i, name)}>
+            <button type="button" className="pickbtn" aria-pressed={s.picked === name} title={title} onClick={() => onPick(s.i, name)}>
               <span className="pic">{room ? <RoomCard shape={room.sh} labelled={false} kind={kindOf(room.t, name, room.lk)} w={104} h={64} /> : <Fork />}</span>
               <span className="nm">{slotLabel(name)}</span>
               <span className="n">{says}</span>
@@ -334,6 +357,7 @@ function ImportRatings({ ref, onImport }: { ref: React.RefObject<HTMLDialogEleme
     <dialog
       ref={ref}
       className="importer"
+      aria-labelledby="import-ratings"
       onClose={(e) => {
         const box = e.currentTarget
         if (box.returnValue === 'go') onImport(text)
@@ -342,7 +366,7 @@ function ImportRatings({ ref, onImport }: { ref: React.RefObject<HTMLDialogEleme
         setText('')
       }}
     >
-      <h2>Import ratings</h2>
+      <h2 id="import-ratings">Import ratings</h2>
       <p className="hint">Paste ratings text copied with "Copy my ratings". It is added to yours; where both rate the same room, the pasted one wins.</p>
       <textarea rows={10} aria-label="Ratings text" value={text} onChange={(e) => setText(e.target.value)} />
       <form method="dialog" className="row">

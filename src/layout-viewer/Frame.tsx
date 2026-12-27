@@ -1,4 +1,4 @@
-import { type ButtonHTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
+import { type ButtonHTMLAttributes, type ReactNode, type Ref, useEffect, useId, useRef, useState } from 'react'
 import { SiteBar, type Tool } from '~/components/SiteBar'
 import { SymbolDefs } from './symbols'
 
@@ -13,7 +13,7 @@ export function Frame({ here, className, about, children }: { here: Tool; classN
           About
         </button>
       </SiteBar>
-      {children}
+      <main tabIndex={-1}>{children}</main>
       <About ref={dialog} {...about} />
     </div>
   )
@@ -22,9 +22,10 @@ export function Frame({ here, className, about, children }: { here: Tool; classN
 export type AboutText = { title: string; items: [string, ReactNode][] }
 
 export function About({ ref, title, items }: AboutText & { ref: Ref<HTMLDialogElement> }) {
+  const heading = useId()
   return (
-    <dialog ref={ref} className="about">
-      <h2>{title}</h2>
+    <dialog ref={ref} className="about" aria-labelledby={heading}>
+      <h2 id={heading}>{title}</h2>
       <dl>
         {items.map(([term, text]) => (
           <div key={term}>
@@ -57,10 +58,14 @@ export function Loading({ here }: { here: Tool }) {
   return (
     <div className="viewer">
       <SiteBar here={here} />
-      <p className="hint loading">Loading the layouts…</p>
-      <noscript>
-        <p className="hint loading">The layouts are drawn in your browser: this page needs JavaScript.</p>
-      </noscript>
+      <main tabIndex={-1}>
+        <p className="hint loading" role="status">
+          Loading the layouts…
+        </p>
+        <noscript>
+          <p className="hint loading">The layouts are drawn in your browser: this page needs JavaScript.</p>
+        </noscript>
+      </main>
     </div>
   )
 }
@@ -80,9 +85,18 @@ export function CopyButton({ text, children, ...rest }: CopyProps) {
     else byHand()
   }
   return (
-    <button type="button" {...rest} onClick={copy}>
-      {copied ? 'Copied' : children}
-    </button>
+    <>
+      <button type="button" {...rest} onClick={copy}>
+        {/* both texts share the button's width, so it doesn't change size */}
+        <span className={`swap${copied ? ' swapped' : ''}`}>
+          <span>{children}</span>
+          <span aria-hidden="true">Copied</span>
+        </span>
+      </button>
+      <span className="unseen" role="status">
+        {copied && 'Copied'}
+      </span>
+    </>
   )
 }
 

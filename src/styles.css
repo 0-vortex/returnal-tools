@@ -22,7 +22,8 @@
 * { min-width: 0; }
 html { scroll-padding-top: 72px; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { font-size: 16px; line-height: 1.55; overflow-x: clip; }
+/* long code names wrap rather than run off a phone's screen */
+body { font-size: 16px; line-height: 1.55; overflow-x: clip; overflow-wrap: break-word; }
 h1, h2, h3, h4 { margin: 0; line-height: 1.1; text-wrap: balance; }
 h1 { font-size: clamp(32px, 4.4vw, 54px); font-weight: 600; }
 h2 { font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; }
@@ -136,8 +137,11 @@ code { font: 0.92em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 .tree ul { list-style: none; margin: 0; padding-left: 18px; border-left: 1px solid var(--line); }
 .tree > ul { padding-left: 0; border-left: 0; }
 .tree li { margin: 1px 0; }
-.tree summary { cursor: pointer; border-radius: var(--radius); }
-.tree summary:hover { background: var(--card); }
+/* a row that opens: the whole of its name is the button */
+.pr button.fold { gap: 4px 10px; flex-wrap: wrap; justify-content: flex-start; padding: 2px 8px 2px 0; border-color: transparent; background: none; font-weight: 400; text-align: left; }
+.pr button.fold::before { content: ""; flex: none; width: 0; border: 5px solid transparent; border-left: 7px solid var(--mist); border-right: 0; transition: rotate 0.12s; }
+.pr button.fold[aria-expanded="true"]::before { rotate: 90deg; }
+.pr button.fold:hover { background: var(--raised); }
 .pr { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; min-height: 34px; vertical-align: middle; }
 .pn { font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .pt { color: var(--mute); font-size: 12.5px; }

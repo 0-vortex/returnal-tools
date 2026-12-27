@@ -102,10 +102,21 @@ export function Toggle<V extends string>({ label, title, value, options, onPick 
   )
 }
 
+/** A count that changes as you filter. It keeps the room its largest value needs, so nothing beside it moves. */
+export function Tally({ n, most }: { n: number; most: number }) {
+  const text = (x: number) => x.toLocaleString('en-GB')
+  return (
+    <span className="n" style={{ minWidth: `${text(most).length}ch` }}>
+      {text(n)}
+    </span>
+  )
+}
+
 type SetsProps = {
   label: string
   allTitle?: string
-  sets: { key: string; label: string; title: string; n: number }[]
+  /** most: how many layouts the category has without any filter. */
+  sets: { key: string; label: string; title: string; n: number; most: number }[]
   picked: ReadonlySet<string>
   onPick: (picked: ReadonlySet<string>) => void
 }
@@ -113,29 +124,30 @@ type SetsProps = {
 export function SetPicker({ label, allTitle, sets, picked, onPick }: SetsProps) {
   const click = (key: string) => (e: MouseEvent) => onPick(pickSet(picked, key, e.shiftKey || e.metaKey || e.ctrlKey))
   return (
-    <nav className="sets" aria-label={label}>
-      <button type="button" className={picked.size ? '' : 'on'} title={allTitle} onClick={() => onPick(new Set())}>
-        All <span className="n">{sets.reduce((sum, x) => sum + x.n, 0)}</span>
+    <div className="sets" role="group" aria-label={label}>
+      <button type="button" className={picked.size ? '' : 'on'} aria-pressed={!picked.size} title={allTitle} onClick={() => onPick(new Set())}>
+        All <Tally n={sets.reduce((sum, x) => sum + x.n, 0)} most={sets.reduce((sum, x) => sum + x.most, 0)} />
       </button>
       {sets.map((x) => (
         <button
           key={x.key}
           type="button"
           className={picked.has(x.key) ? 'on' : ''}
+          aria-pressed={picked.has(x.key)}
           title={`${x.title}. Click for this one alone; Shift- or Cmd-click to add or remove it.`}
           onClick={click(x.key)}
         >
-          {x.label} <span className="n">{x.n}</span>
+          {x.label} <Tally n={x.n} most={x.most} />
         </button>
       ))}
-    </nav>
+    </div>
   )
 }
 
 /** A filter in use; a click removes it. */
-export function Chip({ title = 'Remove this filter', step, onRemove, children }: { title?: string; step?: boolean; onRemove: () => void; children: ReactNode }) {
+export function Chip({ title = 'Remove this filter', onRemove, children }: { title?: string; onRemove: () => void; children: ReactNode }) {
   return (
-    <button type="button" className={`chip${step ? ' step' : ''}`} title={title} onClick={onRemove}>
+    <button type="button" className="chip" title={title} onClick={onRemove}>
       {children} ×
     </button>
   )

@@ -4,7 +4,7 @@ export function NotFound() {
   return (
     <>
       <SiteBar />
-      <main className="band simple">
+      <main className="band simple" tabIndex={-1}>
         <div className="wrap">
           <h1>There's no page here</h1>
           <p className="sub">The address may be old: the story and Tower layouts have moved. Pick a tool above, or start from the index.</p>

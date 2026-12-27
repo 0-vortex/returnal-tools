@@ -43,7 +43,9 @@ export function Snapshots() {
                 <th>When</th>
                 <th>Details</th>
                 <th>Files</th>
-                <th />
+                <th>
+                  <span className="unseen">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>

@@ -112,9 +112,9 @@ function TowerMap({ open, ratings, set }: { open: Opened; ratings: Ratings; set:
   const spot = (i: number) => at.get(i)!
 
   return (
-    <main>
+    <div className="work">
       <div className="climbwrap" ref={wrap}>
-        <svg className="climb" role="img" aria-label="The climb, from the start room up to the boss" viewBox={`0 0 ${width} ${height}`} width={width} height={height}>
+        <svg className="climb" role="group" aria-label="The climb, from the start room up to the boss. Pick a room to rate it." viewBox={`0 0 ${width} ${height}`} width={width} height={height}>
           {climb.slice(1).map((i, k) => (
             <line key={i} x1={spot(climb[k]).x + 20} y1={spot(climb[k]).y} x2={spot(i).x + 20} y2={spot(i).y + CARD.h} stroke={AMBER} strokeWidth={3} strokeLinecap="round" />
           ))}
@@ -156,12 +156,14 @@ function TowerMap({ open, ratings, set }: { open: Opened; ratings: Ratings; set:
         </svg>
         {tip}
       </div>
-      <aside className="side">
+      <aside className="side" aria-label="Your marks and the numbers">
         <Yours open={open} ratings={ratings} set={set} />
-        <PickedRoom open={open} i={picked} ratings={ratings} set={set} />
+        <div className="yours" aria-live="polite">
+          <PickedRoom open={open} i={picked} ratings={ratings} set={set} />
+        </div>
         <Numbers open={open} />
       </aside>
-    </main>
+    </div>
   )
 }
 
@@ -200,6 +202,15 @@ const TowerRoom = memo(function TowerRoom({ open, i, at, role, rating, hot, onOv
   return (
     <g
       className={`troom${hot ? ' hot' : ''}`}
+      role="button"
+      tabIndex={0}
+      aria-pressed={hot}
+      aria-label={[short(name), type, `${fmt(metresUp(open, i))} m up`, RATED_AS[rating]].filter(Boolean).join(', ')}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        onPick(i)
+      }}
       transform={`translate(${at.x},${at.y})`}
       onPointerEnter={(e) => onOver(e, i)}
       onPointerMove={onMove}
@@ -218,7 +229,7 @@ const TowerRoom = memo(function TowerRoom({ open, i, at, role, rating, hot, onOv
           ))}
         </>
       ) : (
-        <text x={CARD.w / 2} y={CARD.h / 2 + 6} textAnchor="middle" fill="var(--mist)" fontSize={10}>
+        <text x={CARD.w / 2} y={CARD.h / 2 + 6} textAnchor="middle" fill="var(--mist)" fontSize={12}>
           no map mesh
         </text>
       )}
@@ -255,7 +266,7 @@ function roomLines(open: Opened, i: number) {
 function RoomTip({ open, i }: { open: Opened; i: number }) {
   return (
     <>
-      <h4>{named(roomName(open, i))}</h4>
+      <h3>{named(roomName(open, i))}</h3>
       <div className="dim">{`${roomType(open, i)} · room ${i} · ${fmt(metresUp(open, i))} m up`}</div>
       {roomLines(open, i).map((x) => (
         <div key={x}>{x}</div>
@@ -275,8 +286,8 @@ function Yours({ open, ratings, set }: { open: Opened; ratings: Ratings; set: Se
     </button>
   )
   return (
-    <div>
-      <div className="head">Your marks</div>
+    <div className="yours">
+      <h2 className="head">Your marks</h2>
       <Row label="This layout">
         <span className="rates">
           {button('pick', '★ pick')}
@@ -307,11 +318,11 @@ function Note({ note, onNote }: { note: string; onNote: (note: string) => void }
 }
 
 function PickedRoom({ open, i, ratings, set }: { open: Opened; i: number | null; ratings: Ratings; set: SetRating }) {
-  if (i === null) return <div className="other">Click a room to rate it.</div>
+  if (i === null) return <div className="other">Pick a room to rate it.</div>
   const name = roomName(open, i), type = roomType(open, i)
   return (
     <div>
-      <div className="head">{named(name)}</div>
+      <h2 className="head">{named(name)}</h2>
       <Row label="This room">
         <RatingButtons of={short(name)} value={ratings.rooms[name] ?? ''} onRate={(v) => set('rooms', name, v)} />
       </Row>
@@ -334,11 +345,11 @@ function Numbers({ open }: { open: Opened }) {
   for (const i of climb) types.set(roomType(open, i), (types.get(roomType(open, i)) ?? 0) + 1)
   return (
     <div className="stats">
-      <div className="head">The climb</div>
+      <h2 className="head">The climb</h2>
       <Row label="Rooms">{fmt(climb.length)}</Row>
       <Row label="Metres up">{fmt(l.climb)}</Row>
       <Row label="All rooms">{fmt(l.k.rooms)}</Row>
-      <div className="head">Room types on the climb</div>
+      <h2 className="head">Room types on the climb</h2>
       {[...types]
         .sort((a, b) => b[1] - a[1])
         .map(([type, n]) => (
@@ -346,7 +357,7 @@ function Numbers({ open }: { open: Opened }) {
             {fmt(n)}
           </Row>
         ))}
-      <div className="head">On the climb / in the whole layout</div>
+      <h2 className="head">On the climb / in the whole layout</h2>
       {countRows(l.k.route, l.k.layout).map(([label, text]) => (
         <Row key={label} label={label}>
           {text}

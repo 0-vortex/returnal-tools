@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { Toggle } from './ListControls'
 
 export type StepOption = { name: string; label: string; title: string; n: number; card: ReactNode }
@@ -24,6 +24,21 @@ export function StepPicker({ steps, hint, cards, onCards, onPick }: Props) {
     if (fixed(s) && before && fixed(before[0])) before.push(s)
     else lines.push([s])
   }
+  // how many cards fit side by side, so the rooms shown at first fill their rows
+  const list = useRef<HTMLDivElement>(null)
+  const [across, setAcross] = useState(3)
+  useLayoutEffect(() => {
+    const el = list.current
+    if (!el) return
+    const count = () => {
+      const row = el.querySelector('.stepcards')
+      if (row) setAcross(getComputedStyle(row).gridTemplateColumns.split(' ').length)
+    }
+    count()
+    const watch = new ResizeObserver(count)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [cards])
   return (
     <>
       <p className="hint">{hint}</p>
@@ -37,7 +52,7 @@ export function StepPicker({ steps, hint, cards, onCards, onPick }: Props) {
         onPick={(v) => onCards(v === 'cards')}
       />
       {cards ? (
-        <div className="steprows">
+        <div className="steprows" ref={list}>
           {lines.map((line) =>
             fixed(line[0]) ? (
               <div key={line[0].i} className="sharedrow">
@@ -48,7 +63,7 @@ export function StepPicker({ steps, hint, cards, onCards, onPick }: Props) {
                 ))}
               </div>
             ) : (
-              <CardStep key={line[0].i} step={line[0]} />
+              <CardStep key={line[0].i} step={line[0]} first={Math.max(4, across * 2)} />
             ),
           )}
         </div>
@@ -58,7 +73,7 @@ export function StepPicker({ steps, hint, cards, onCards, onPick }: Props) {
             <div key={s.i} className={`stepcol${fixed(s) ? ' shared' : ''}`}>
               <div className="stephead">{s.i + 1}</div>
               {s.options.map((o) => (
-                <button key={o.name} type="button" className={`opt${s.picked === o.name ? ' on' : ''}`} title={o.title} onClick={() => onPick(s.i, o.name)}>
+                <button key={o.name} type="button" className={`opt${s.picked === o.name ? ' on' : ''}`} aria-pressed={s.picked === o.name} title={o.title} onClick={() => onPick(s.i, o.name)}>
                   <span className="nm">{o.label}</span>
                   <span className="n">{o.n}</span>
                 </button>
@@ -71,20 +86,19 @@ export function StepPicker({ steps, hint, cards, onCards, onPick }: Props) {
   )
 }
 
-/** Rooms shown at first: they come most common first. */
-const FIRST = 6
-function CardStep({ step }: { step: Step }) {
+/** One step's rooms, most common first: two full rows of them, and the rest on request. */
+function CardStep({ step, first }: { step: Step; first: number }) {
   const [all, setAll] = useState(false)
   // one room over the limit is shown rather than hidden behind a button of its size
-  const short = !all && step.options.length > FIRST + 1
-  const shown = short ? step.options.filter((o, k) => k < FIRST || o.name === step.picked) : step.options
+  const short = !all && step.options.length > first + 1
+  const shown = short ? step.options.filter((o, k) => k < first || o.name === step.picked) : step.options
   return (
-    <div className="steprow">
+    <div className="steprow" role="group" aria-label={`Step ${step.i + 1}`}>
       <div className="stephead">{step.i + 1}</div>
       <div className="stepcards">
         {shown.map((o) => o.card)}
         {(short || all) && (
-          <button type="button" className="ghost morerooms" onClick={() => setAll(!all)}>
+          <button type="button" className="ghost morerooms" aria-expanded={all} onClick={() => setAll(!all)}>
             {all ? 'Show fewer rooms' : `Show ${step.options.length - shown.length} more rooms`}
           </button>
         )}

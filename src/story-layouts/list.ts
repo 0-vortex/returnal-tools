@@ -97,8 +97,8 @@ export function storyColumns(list: StoryList, where: Where): Column<StoryRow>[] 
   const texts = (k: string, label: string, title: string, get: (l: StoryRow) => string): Column<StoryRow> => ({ key: k, label, title, text: true, get, show: get })
   return [
     { key: 's', label: 'Seed', title: 'Seed', cls: 'seed', noFilter: true, get: (l) => l.s, show: (l) => String(l.s) },
-    texts('state', 'Story state', "the story flags set in the layout's story state; first visit when none is", (l) => l.sf || (l.x ? '(none)' : 'first visit')),
-    texts('t', 'Templates', "the room templates of the layout's variant", (l) => l.t),
+    { ...texts('state', 'Story state', "the story flags set in the layout's story state; first visit when none is", (l) => l.sf || (l.x ? '(none)' : 'first visit')), widest: 20 },
+    { ...texts('t', 'Templates', "the room templates of the layout's variant", (l) => l.t), widest: 17 },
     texts('tw', 'Tower', "Derelict Citadel's central tower, a reading not checked in game: fast with the lower floor CI_CentralTower_Floor_05 (6 grapple hooks and a floater), slow with Floor_06 (1 and 1). Route metres don't count its climb.", (l) => l.tw || ''),
     numbers('routeHops', 'Rooms', 'rooms on the route', key('routeHops')),
     numbers('routeMetres', 'Metres', 'route metres walked: straight lines between room centres', key('routeMetres')),

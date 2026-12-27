@@ -30,7 +30,7 @@ export const RoomCard = memo(function RoomCard({ shape, labelled = true, kind, d
   if (!drawn) {
     return (
       <svg width={w} height={h}>
-        <text x={w / 2} y={h / 2} fill="var(--mist)" fontSize="10" textAnchor="middle">
+        <text x={w / 2} y={h / 2} fill="var(--mist)" fontSize="12" textAnchor="middle">
           no map mesh
         </text>
       </svg>

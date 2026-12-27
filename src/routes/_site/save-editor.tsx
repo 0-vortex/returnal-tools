@@ -64,34 +64,34 @@ function SaveEditorPage() {
   return (
     <WorkspaceProvider>
       <SiteBar here="save" />
-      <header className="band hero">
-        <div className="wrap">
-          <div className="top">
-            <div>
-              <h1>Save editor</h1>
-              <p className="lede">
-                Upload your save, edit it, download the result. Everything runs in this browser, and each change can be proven in game one at
-                a time. The PC build is the proving ground for a full-unlock save with the pre-order suit on PS5.
-              </p>
+      <main tabIndex={-1}>
+        <div className="band hero">
+          <div className="wrap">
+            <div className="top">
+              <div>
+                <h1>Save editor</h1>
+                <p className="lede">
+                  Upload your save, edit it, download the result. Everything runs in this browser, and each change can be proven in game one at
+                  a time. The PC build is the proving ground for a full-unlock save with the pre-order suit on PS5.
+                </p>
+              </div>
+              <Kpis />
             </div>
-            <Kpis />
           </div>
         </div>
-      </header>
 
-      <nav className="secnav scroll" aria-label="Sections">
-        <a href="#save">Your save</a>
-        <a href="#share">Share</a>
-        <a href="#edit">Browse and edit</a>
-        <a href="#layout">Layout</a>
-        <a href="#experiments">Experiments</a>
-        <a href="#record">Record</a>
-        <a href="#history">History</a>
-        <a href="#reference">Reference save</a>
-        <a href="#facts">Facts</a>
-      </nav>
+        <nav className="secnav scroll" aria-label="Sections">
+          <a href="#save">Your save</a>
+          <a href="#share">Share</a>
+          <a href="#edit">Browse and edit</a>
+          <a href="#layout">Layout</a>
+          <a href="#experiments">Experiments</a>
+          <a href="#record">Record</a>
+          <a href="#history">History</a>
+          <a href="#reference">Reference save</a>
+          <a href="#facts">Facts</a>
+        </nav>
 
-      <main>
         <Guard name="Your save">
           <SaveSource />
         </Guard>

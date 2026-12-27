@@ -1,4 +1,4 @@
-import { type PointerEvent, type ReactNode, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type KeyboardEvent, type PointerEvent, type ReactNode, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CopyButton, Frame, Row } from '~/layout-viewer/Frame'
 import { type CardDoor, RoomCard } from '~/layout-viewer/RoomCard'
 import { useHash, usePrefs } from '~/layout-viewer/browser'
@@ -87,29 +87,49 @@ function StoryMap({ open }: { open: Opened }) {
   const geo = useMemo(() => buildMap(open, turns), [open, turns])
   const [view, setView] = useState<View>({ s: 0, tx: 0, ty: 0 })
   const [hot, setHot] = useState<number | null>(null)
+  const [picked, setPicked] = useState<number | null>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const map = useRef<SVGSVGElement>(null)
+  /** Whether the visitor has moved the map since it was last fitted. */
+  const moved = useRef(false)
 
+  /** The part of the map to draw in: beside the legend where there is room for both, and under the buttons. */
+  const free = useCallback(
+    (el: SVGSVGElement) => {
+      const width = legend ? (wrap.current?.querySelector<HTMLElement>('.legend')?.offsetWidth ?? 0) : 0
+      const left = width && el.clientWidth > width * 2.2 ? width + 12 : 0
+      const top = 40
+      return { left, top, w: el.clientWidth - left, h: el.clientHeight - top }
+    },
+    [legend],
+  )
   const fit = useCallback(
     (what: 'route' | 'all') => {
       const el = map.current
       if (!el?.clientWidth) return
       const [x0, y0, x1, y1] = (what === 'route' && geo.routeBounds) || geo.bounds
-      // beside the legend where there is room for both, and under the buttons
-      const legendWidth = legend ? (wrap.current?.querySelector<HTMLElement>('.legend')?.offsetWidth ?? 0) : 0
-      const left = legendWidth && el.clientWidth > legendWidth * 2.2 ? legendWidth + 12 : 0
-      const top = 40
-      const w = el.clientWidth - left, h = el.clientHeight - top
+      const { left, top, w, h } = free(el)
       const s = Math.min(w / (x1 - x0), h / (y1 - y0))
       setView({ s, tx: left + (w - (x1 - x0) * s) / 2 - x0 * s, ty: top + (h - (y1 - y0) * s) / 2 - y0 * s })
+      moved.current = false
     },
-    [geo, legend],
+    [geo, free],
   )
-  // the route fills the map at first, and again when the map or its box changes
+  // the route fills the map at first, and again when the map changes. When only its box does, a visitor who has moved the
+  // map keeps what was in its middle.
   useLayoutEffect(() => {
+    const el = map.current
+    if (!el) return
     fit('route')
-    const watch = new ResizeObserver(() => fit('route'))
-    if (map.current) watch.observe(map.current)
+    let w = el.clientWidth, h = el.clientHeight
+    const watch = new ResizeObserver(() => {
+      const dx = (el.clientWidth - w) / 2, dy = (el.clientHeight - h) / 2
+      w = el.clientWidth
+      h = el.clientHeight
+      if (moved.current) setView((v) => ({ s: v.s, tx: v.tx + dx, ty: v.ty + dy }))
+      else fit('route')
+    })
+    watch.observe(el)
     return () => watch.disconnect()
   }, [fit])
 
@@ -118,14 +138,18 @@ function StoryMap({ open }: { open: Opened }) {
       const el = map.current
       if (!el) return
       const [x0, y0, x1, y1] = geo.rooms[i].box
-      const w = el.clientWidth, h = el.clientHeight
+      const { left, top, w, h: all } = free(el)
+      // on a phone the room's details lie across the bottom: the room goes above them
+      const h = el.clientWidth <= 760 ? all - 130 : all
       // about 180 m across the view, and never so close that the room leaves the screen
       const whole = Math.min(w / Math.max((x1 - x0) * 1.3, 1), h / Math.max((y1 - y0) * 1.3, 1))
       const s = Math.min(Math.min(w, h) / 18000, whole)
-      setView({ s, tx: w / 2 - ((x0 + x1) / 2) * s, ty: h / 2 - ((y0 + y1) / 2) * s })
+      setView({ s, tx: left + w / 2 - ((x0 + x1) / 2) * s, ty: top + h / 2 - ((y0 + y1) / 2) * s })
+      moved.current = true
       setHot(i)
+      setPicked(i)
     },
-    [geo],
+    [geo, free],
   )
 
   // drag to pan: the pointer is held only once it moves, so a click still lands on its room
@@ -146,24 +170,41 @@ function StoryMap({ open }: { open: Opened }) {
       const rect = el.getBoundingClientRect()
       const mx = e.clientX - rect.left, my = e.clientY - rect.top
       const by = Math.exp(-e.deltaY * 0.0015)
+      moved.current = true
       setView((v) => ({ s: v.s * by, tx: mx - (mx - v.tx) * by, ty: my - (my - v.ty) * by }))
     }
     el.addEventListener('wheel', zoom, { passive: false })
     return () => el.removeEventListener('wheel', zoom)
   }, [])
 
+  // the same by keyboard: arrows move the map, plus and minus zoom at its middle
+  const steer = (e: KeyboardEvent) => {
+    const el = map.current
+    if (!el || e.metaKey || e.ctrlKey || e.altKey) return
+    const step = 80
+    const by = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]
+    const zoom = { '+': 1.25, '=': 1.25, '-': 0.8 }[e.key]
+    if (by) setView((v) => ({ s: v.s, tx: v.tx + by[0], ty: v.ty + by[1] }))
+    else if (zoom) setView((v) => ({ s: v.s * zoom, tx: el.clientWidth / 2 - (el.clientWidth / 2 - v.tx) * zoom, ty: el.clientHeight / 2 - (el.clientHeight / 2 - v.ty) * zoom }))
+    else return
+    moved.current = true
+    e.preventDefault()
+  }
+
   const { tip, show, move, hide } = useTip(wrap)
   const hover = useMemo<Hover>(() => ({ over: show, move, out: hide }), [show, move, hide])
   const clickRoom = useCallback((i: number) => !dragged.current && focus(i), [focus])
 
   return (
-    <main className={details ? undefined : 'noside'}>
+    <div className={`work${details ? '' : ' noside'}`}>
       <div className="mapwrap" ref={wrap}>
         <svg
           ref={map}
           className={`map${dragging ? ' dragging' : ''}`}
-          role="img"
-          aria-label="Layout map"
+          role="group"
+          tabIndex={0}
+          aria-label="Layout map. Arrow keys move it, plus and minus zoom. The rooms are listed under it."
+          onKeyDown={steer}
           onPointerDown={(e) => {
             e.preventDefault()
             dragged.current = false
@@ -176,6 +217,7 @@ function StoryMap({ open }: { open: Opened }) {
             if (!d.moved && Math.abs(dx) + Math.abs(dy) <= 3) return
             if (!d.moved) {
               d.moved = true
+              moved.current = true
               e.currentTarget.setPointerCapture(e.pointerId)
               setDragging(true)
             }
@@ -217,14 +259,24 @@ function StoryMap({ open }: { open: Opened }) {
           </MapButton>
         </div>
         {tip}
+        <div aria-live="polite">
+          {picked !== null && (
+            <section className="picked" aria-label="Picked room">
+              <button type="button" className="ghost" aria-label="Close the room's details" onClick={() => setPicked(null)}>
+                ✕
+              </button>
+              <RoomTip open={open} geo={geo} i={picked} />
+            </section>
+          )}
+        </div>
       </div>
       {details && (
-        <aside className="side">
+        <aside className="side" aria-label="Numbers" tabIndex={0}>
           <Numbers open={open} />
         </aside>
       )}
       <Strip open={open} geo={geo} cards={cards} hot={hot} onHot={setHot} onRoom={focus} />
-    </main>
+    </div>
   )
 }
 
@@ -326,7 +378,7 @@ const Marks = memo(function Marks({ open, geo, scale, layers, labels, hover }: M
           hover.over(
             e,
             <>
-              <h4>{GROUPS[group].label}</h4>
+              <h3>{GROUPS[group].label}</h3>
               <div>{open.biome.classes[cls]}</div>
               <div className="dim">{`${named(roomName(open, room))}${grapple ? ' · on a HookShotBonus spot' : ''} · height ${fmt(Math.round(z / 100))} m`}</div>
             </>,
@@ -383,7 +435,7 @@ function RoomTip({ open, geo, i }: { open: Opened; geo: MapGeometry; i: number }
           <RoomCard shape={shape} kind={geo.rooms[i].kind} w={150} h={104} />
         </div>
       )}
-      <h4>{nick(name) || name}</h4>
+      <h3>{nick(name) || name}</h3>
       {nick(name) && <div className="dim">{name}</div>}
       <div className="dim">{`${roomType(open, i) || 'room'} · room ${i}${step >= 0 ? ` · route step ${step + 1}` : ''} · height ${fmt(Math.round(geo.rooms[i].z / 100))} m`}</div>
       {!geo.rooms[i].real && <div className="dim">No map mesh: drawn around its doors and pickups.</div>}
@@ -419,9 +471,9 @@ function Legend({ open, layers, onLayers }: { open: Opened; layers: Set<string>;
   const rim = (of: string) => `1px solid ${mix(of, 0.6)}`
   return (
     <div className="legend">
-      <div className="head">Doors</div>
+      <h2 className="head">Doors</h2>
       {switches(true)}
-      <div className="head">Placed by the layout</div>
+      <h2 className="head">Placed by the layout</h2>
       {switches(false)}
       <div className="sep" />
       <div className="key">
@@ -436,7 +488,7 @@ function Legend({ open, layers, onLayers }: { open: Opened; layers: Set<string>;
         <i className="dotline" />
         route, in the order a run enters the rooms
       </div>
-      <div className="head">Rooms</div>
+      <h2 className="head">Rooms</h2>
       {KINDS.map(([kind, label, colour]) => (
         <div key={kind} className="kindkey">
           <i style={{ background: shade(kind, null), border: rim(colour) }} />
@@ -482,7 +534,7 @@ function Strip({ open, geo, cards, hot, onHot, onRoom }: StripProps) {
     })
   }, [open, l])
   return (
-    <div className="strip">
+    <div className="strip" role="group" aria-label="The route, room by room">
       {!steps.length && <div className="count">No route: this layout has no boss room and no key rooms.</div>}
       {steps.map(({ i, name, jump, doors, sub }, k) => (
         <button
@@ -531,7 +583,7 @@ function Numbers({ open }: { open: Opened }) {
       ))}
       {tw && (
         <>
-          <div className="head">Central tower</div>
+          <h2 className="head">Central tower</h2>
           <Row label="Kind">{tw.k ? `${tw.k} (unchecked)` : '–'}</Row>
           {tw.f.map((floor, n) => (
             <Row key={n} label="Floor">{`${short(floor)}${floorLock(floor)}`}</Row>
@@ -548,7 +600,7 @@ function Numbers({ open }: { open: Opened }) {
           </div>
         </>
       )}
-      <div className="head">On the route / in the whole layout</div>
+      <h2 className="head">On the route / in the whole layout</h2>
       {countRows(k.route, k.layout).map(([label, text]) => (
         <Row key={label} label={label}>
           {text}

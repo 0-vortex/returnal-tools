@@ -43,4 +43,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - This repository holds the site only. Never commit game files or anyone's save files.
 - Names not confirmed by a save the game wrote are labelled as candidates. Facts carry a confidence and a source link.
 - Never edit `Stats`, challenge submissions or achievements. Changes inside `SocialPlayerState` are tested with Steam offline.
+- Nothing may move while people switch tabs, sort, filter, pick or copy, at any desktop width. A table has the same columns, as wide, in every tab (`columnWidths` over the whole list); spare width goes after the last one. Panels and controls that don't apply keep their place; counts keep their largest value's width (`Tally`).
+- Every control works by keyboard and has a name that says what it acts on; nothing is only on hover. No button inside another button, link or `<summary>`.
 - Format changes must keep the baseline saves byte-exact. The Your save table shows this for any loaded file.

@@ -174,7 +174,7 @@ const COUNTED: Record<string, string> = {
   weapons: 'Weapons',
 }
 export const MOST_FIRST = new Set(Object.keys(COUNTED).filter((k) => k !== 'elites' && k !== 'malignant'))
-/** Shown whatever the list holds; the other columns only where they vary. */
+/** Shown whatever the list holds; the other columns only if they vary somewhere in it. */
 export const ALWAYS_SHOWN = new Set(['s', 'mark', 'rating'])
 
 export function towerColumns(list: TowerList, scores: Scores, marks: Ratings['marks']): Column<TowerRow>[] {
@@ -183,8 +183,8 @@ export function towerColumns(list: TowerList, scores: Scores, marks: Ratings['ma
   const markOf = (l: TowerRow): LayoutMark | '' => marks[l.key] ?? ''
   return [
     { key: 's', label: 'Seed', title: 'Seed on the climb', cls: 'seed', noFilter: true, get: (l) => l.seed, show: (l) => String(l.seed) },
-    { key: 'mark', label: 'Mark', title: 'your mark: click to cycle pick, reject, none', text: true, noFilter: true, cls: (l) => `mark m-${markOf(l) || 'none'}`, get: (l) => markOf(l) || null, show: markOf },
-    { key: 'phase', label: 'Phase', title: 'Phase on the climb', text: true, get: (l) => PHASE_LABEL[l.phase], show: (l) => PHASE_LABEL[l.phase] },
+    { key: 'mark', label: 'Mark', title: 'your mark: click to cycle pick, reject, none', text: true, noFilter: true, narrowest: 9, cls: (l) => `mark m-${markOf(l) || 'none'}`, get: (l) => markOf(l) || null, show: markOf },
+    { key: 'phase', label: 'Phase', title: 'The climb\'s phase; 3+ is used for every phase from 3 on', text: true, get: (l) => l.phase, show: (l) => ({ p1: '1', p2: '2', p3: '3+' })[l.phase] ?? l.phase },
     {
       key: 'rating',
       label: 'Rating',

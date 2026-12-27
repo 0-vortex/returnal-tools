@@ -1,4 +1,4 @@
-import { useState, type MouseEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Field } from '~/lib/save/editor'
 import type { Prop, Save, Value } from '~/lib/save/gvas'
 import { editable as isEditable } from '~/lib/save/paths'
@@ -52,13 +52,20 @@ function display(v: Value): string {
   return JSON.stringify(v)
 }
 
-function Fold({ summary, children }: { summary: ReactNode; children: () => ReactNode }) {
+/** A row that opens to show what is in it. Its other buttons stand beside the one that opens it, not inside it: a button
+ * within a button can't be reached with a screen reader. */
+function Fold({ summary, action, children }: { summary: ReactNode; action?: ReactNode; children: () => ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
-    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{summary}</summary>
+    <>
+      <span className="pr">
+        <button type="button" className="fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {summary}
+        </button>
+        {action}
+      </span>
       {open && children()}
-    </details>
+    </>
   )
 }
 
@@ -106,7 +113,7 @@ function parse(type: string, text: string, prev: Value): Parsed {
   return { ok: true, v: text }
 }
 
-function TextCommit({ type, value, onCommit }: { type: string; value: Value; onCommit: (v: Value) => void }) {
+function TextCommit({ type, name, value, onCommit }: { type: string; name: string; value: Value; onCommit: (v: Value) => void }) {
   const shown = value === null ? '' : display(value)
   const [text, setText] = useState(shown)
   const [bad, setBad] = useState(false)
@@ -133,7 +140,7 @@ function TextCommit({ type, value, onCommit }: { type: string; value: Value; onC
       value={text}
       size={Math.min(Math.max(text.length + 1, 4), 48)}
       aria-invalid={bad}
-      aria-label="value"
+      aria-label={name}
       className={bad ? 'bad' : undefined}
       onChange={(e) => setText(e.target.value)}
       onBlur={commit}
@@ -148,16 +155,16 @@ function TextCommit({ type, value, onCommit }: { type: string; value: Value; onC
   )
 }
 
-function Scalar({ type, value, enumName, onCommit }: { type: string; value: Value; enumName?: string; onCommit: ((v: Value) => void) | null }) {
+function Scalar({ type, name, value, enumName, onCommit }: { type: string; name: string; value: Value; enumName?: string; onCommit: ((v: Value) => void) | null }) {
   if (!onCommit) return <code className="pv">{display(value)}</code>
   if (type === 'BoolProperty') {
-    return <input type="checkbox" checked={value === 1} aria-label="value" onChange={(e) => onCommit(e.target.checked ? 1 : 0)} />
+    return <input type="checkbox" checked={value === 1} aria-label={name} onChange={(e) => onCommit(e.target.checked ? 1 : 0)} />
   }
   const values = enumName && enumName !== 'None' ? editor.schema.enums[enumName] : undefined
   if (values && typeof value === 'string') {
     const list = values.includes(value) ? values : [value, ...values]
     return (
-      <select value={value} aria-label="value" onChange={(e) => onCommit(e.target.value)}>
+      <select value={value} aria-label={name} onChange={(e) => onCommit(e.target.value)}>
         {list.map((v) => (
           <option key={v} value={v}>
             {v.split('::').pop()}
@@ -166,10 +173,10 @@ function Scalar({ type, value, enumName, onCommit }: { type: string; value: Valu
       </select>
     )
   }
-  return <TextCommit type={type} value={value} onCommit={onCommit} />
+  return <TextCommit type={type} name={name} value={value} onCommit={onCommit} />
 }
 
-function AddItem({ inner, enumName, onAdd }: { inner: string; enumName?: string; onAdd: (v: Value) => void }) {
+function AddItem({ to, inner, enumName, onAdd }: { to: string; inner: string; enumName?: string; onAdd: (v: Value) => void }) {
   const values = enumName ? editor.schema.enums[enumName] : undefined
   const [text, setText] = useState(values?.[0] ?? '')
   const [bad, setBad] = useState(false)
@@ -185,7 +192,7 @@ function AddItem({ inner, enumName, onAdd }: { inner: string; enumName?: string;
   return (
     <span className="pr">
       {values ? (
-        <select value={text} aria-label="new item" onChange={(e) => setText(e.target.value)}>
+        <select value={text} aria-label={`New item for ${to}`} onChange={(e) => setText(e.target.value)}>
           {values.map((v) => (
             <option key={v} value={v}>
               {v.split('::').pop()}
@@ -197,14 +204,14 @@ function AddItem({ inner, enumName, onAdd }: { inner: string; enumName?: string;
           type="text"
           value={text}
           placeholder="new item"
-          aria-label="new item"
+          aria-label={`New item for ${to}`}
           aria-invalid={bad}
           className={bad ? 'bad' : undefined}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && add()}
         />
       )}
-      <button type="button" onClick={add}>
+      <button type="button" aria-label={`Add to ${to}`} onClick={add}>
         Add
       </button>
     </span>
@@ -221,11 +228,6 @@ interface RowProps {
   edit: EditFn
   /** the dotted path of the list this row is in ('' at the top) */
   path: string
-}
-
-const stop = (fn: () => void) => (e: MouseEvent) => {
-  e.preventDefault()
-  fn()
 }
 
 /** First name-like value inside a struct, to tell list items apart. */
@@ -246,16 +248,18 @@ function StructItems({ p, i, at, edit, path }: RowProps) {
           {isStruct(e) ? (
             <Fold
               summary={
-                <span className="pr">
+                <>
                   <span className="pn">[{j}]</span>
                   <span className="pt">{struct}</span>
                   <code className="pv">{preview(e.props)}</code>
-                  {edit && (
-                    <button type="button" className="x" onClick={stop(() => del(j))}>
-                      remove
-                    </button>
-                  )}
-                </span>
+                </>
+              }
+              action={
+                edit && (
+                  <button type="button" className="x" aria-label={`Remove ${p.name} [${j}]`} onClick={() => del(j)}>
+                    remove
+                  </button>
+                )
               }
             >
               {() => <PropsView props={e.props} at={itemAt(j)} owner={struct} edit={edit} path={`${path}[${j}]`} />}
@@ -289,9 +293,9 @@ function ScalarItems({ p, i, at, owner, edit }: RowProps) {
         <li key={j}>
           <span className="pr">
             <span className="pn">[{j}]</span>
-            <Scalar type={p.inner!} value={e} enumName={enumName} onCommit={edit ? (v) => edit((d) => void (list(d)[j] = v)) : null} />
+            <Scalar type={p.inner!} name={`${p.name} [${j}]`} value={e} enumName={enumName} onCommit={edit ? (v) => edit((d) => void (list(d)[j] = v)) : null} />
             {edit && (
-              <button type="button" className="x" onClick={() => edit((d) => void list(d).splice(j, 1))}>
+              <button type="button" className="x" aria-label={`Remove ${p.name} [${j}]`} onClick={() => edit((d) => void list(d).splice(j, 1))}>
                 remove
               </button>
             )}
@@ -300,7 +304,7 @@ function ScalarItems({ p, i, at, owner, edit }: RowProps) {
       ))}
       {edit && (
         <li>
-          <AddItem inner={p.inner!} enumName={enumName} onAdd={(v) => edit((d) => void list(d).push(v))} />
+          <AddItem to={p.name} inner={p.inner!} enumName={enumName} onAdd={(v) => edit((d) => void list(d).push(v))} />
         </li>
       )}
     </ul>
@@ -322,7 +326,7 @@ function PropRow(props: RowProps) {
     </>
   )
   const remove = edit ? (
-    <button type="button" className="x" title="Remove the field: the game falls back to its default" onClick={stop(() => edit((d) => void at(d).splice(i, 1)))}>
+    <button type="button" className="x" aria-label={`Remove ${p.name}`} title="Remove the field: the game falls back to its default" onClick={() => edit((d) => void at(d).splice(i, 1))}>
       remove
     </button>
   ) : null
@@ -344,12 +348,8 @@ function PropRow(props: RowProps) {
       return (
         <li>
           <Fold
-            summary={
-              <span className="pr">
-                {label}
-                {remove}
-              </span>
-            }
+            summary={label}
+            action={remove}
           >
             {() => <PropsView props={v.props} at={(s) => (at(s)[i]!.value as { props: Prop[] }).props} owner={p.struct} edit={edit} path={here} />}
           </Fold>
@@ -385,12 +385,12 @@ function PropRow(props: RowProps) {
       <li>
         <Fold
           summary={
-            <span className="pr">
+            <>
               {label}
               <span className="pt">{v.length} item(s)</span>
-              {remove}
-            </span>
+            </>
           }
+          action={remove}
         >
           {() => (structs ? <StructItems {...props} edit={editable} path={here} /> : <ScalarItems {...props} edit={editable} path={here} />)}
         </Fold>
@@ -404,12 +404,12 @@ function PropRow(props: RowProps) {
       <li>
         <Fold
           summary={
-            <span className="pr">
+            <>
               {label}
               <span className="pt">{items.length} entr{items.length === 1 ? 'y' : 'ies'}, read-only</span>
-              {remove}
-            </span>
+            </>
           }
+          action={remove}
         >
           {() => (
             <pre className="mapv">
@@ -430,7 +430,7 @@ function PropRow(props: RowProps) {
     <li>
       <span className="pr">
         {label}
-        <Scalar type={p.type} value={v} enumName={p.enum} onCommit={onCommit} />
+        <Scalar type={p.type} name={p.name} value={v} enumName={p.enum} onCommit={onCommit} />
         {remove}
       </span>
       {note && <p className="fnote">{note}</p>}

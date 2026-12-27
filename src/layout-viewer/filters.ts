@@ -11,6 +11,9 @@ export type Column<R> = {
   pic?: string
   cls?: string | ((row: R) => string)
   noFilter?: boolean
+  /** The least and the most room the column takes, in digits' widths. Longer text is cut, and whole in its tooltip. */
+  narrowest?: number
+  widest?: number
   get: (row: R) => Value
   show: (row: R) => string
   /** The cell, where it is more than its text. */

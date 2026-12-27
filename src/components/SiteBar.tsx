@@ -42,6 +42,7 @@ export function Elsewhere() {
         <a key={name} className={name.toLowerCase()} href={href} title={title} target="_blank" rel="noopener">
           <Icon />
           <span>{name}</span>
+          <span className="unseen">, opens in a new tab</span>
         </a>
       ))}
     </nav>
@@ -52,6 +53,10 @@ export function Elsewhere() {
 export function SiteBar({ here, children }: { here?: Tool; children?: ReactNode }) {
   return (
     <header className="bar">
+      {/* not a #link: the visualisers keep their filters in the address after # */}
+      <button type="button" className="skip" onClick={() => document.querySelector('main')?.focus()}>
+        Skip to the page
+      </button>
       <a className="to-index" href={BASE}>
         <img src={logo} alt="Returnal" width={480} height={52} />
         tools

@@ -164,7 +164,9 @@ export function LayoutSelector() {
                       {cat.exits.map((x) => (
                         <th key={x}>To {x.replace(/^[A-Z]+_Exit/, '').replace(/_\d+$/, '')}</th>
                       ))}
-                      <th />
+                      <th>
+                  <span className="unseen">Actions</span>
+                </th>
                     </tr>
                   </thead>
                   <tbody>

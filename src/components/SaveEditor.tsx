@@ -88,7 +88,7 @@ export function SaveEditor() {
               </label>
             </div>
 
-            <div className="tree" aria-label={`${file.name} fields`}>
+            <div className="tree" role="group" aria-label={`${file.name} fields`}>
               {q.trim() ? (
                 <Search props={save.props} q={q.trim()} />
               ) : (
