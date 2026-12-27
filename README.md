@@ -1,12 +1,12 @@
-# returnal-public-tools
+# returnal-tools
 
-Fan-made tools for Returnal on PC, in the browser: https://0-vortex.github.io/returnal-public-tools/
+Fan-made tools for Returnal on PC, in the browser: https://0-vortex.github.io/returnal-tools/
 
-- **[Save editor](https://0-vortex.github.io/returnal-public-tools/save-editor/):** open a save, edit it, download the result. Saves never leave the browser.
-- **[Story layouts](https://0-vortex.github.io/returnal-public-tools/layouts/index.html):** the layouts of the six story biomes, filtered by route and drawn as maps.
-- **[Tower layouts](https://0-vortex.github.io/returnal-public-tools/layouts/tower.html):** the climbs of the Tower of Sisyphus, with room ratings.
+- **[Save editor](https://0-vortex.github.io/returnal-tools/save-editor/):** open a save, edit it, download the result. Saves never leave the browser.
+- **[Story layouts](https://0-vortex.github.io/returnal-tools/story-layouts/):** the layouts of the six story biomes, filtered by route and drawn as maps.
+- **[Tower layouts](https://0-vortex.github.io/returnal-tools/tower-layouts/):** the climbs of the Tower of Sisyphus, with room ratings.
 
-Not affiliated with Housemarque or Sony Interactive Entertainment. No game files or game art are included.
+Not affiliated with Housemarque or Sony Interactive Entertainment. No game files are included. The logo and pictures in `src/press/` belong to Housemarque and Sony Interactive Entertainment and come from the Returnal press kit.
 
 ## Development
 
@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. `npm run build` prerenders a static site into `dist/client`. A push to `main` deploys it to GitHub Pages (`.github/workflows/deploy.yml`).
+Open http://localhost:3000. `npm run build` prerenders a static site into `dist/client`. Releases and GitHub Pages deploys run from `.github/workflows`, as in perfect-dmj: a push to `main` with a `feat:` or `fix:` commit makes a semantic release, and a release publishes the site.
 
 ## Save editor
 
@@ -64,9 +64,12 @@ The site keeps results per browser. Copy them here once they're confirmed.
 
 ## Layout
 
-- `src/routes/`: `index` (the three buttons), `save-editor`, `404`
+- `src/routes/`: `_site` (the index with the three buttons, `save-editor`, `404`), `story-layouts` and `tower-layouts` (each a list and a `map`)
+- `src/story-layouts/`: the story visualiser: list, map, styles and its data
+- `src/tower-layouts/`: the Tower visualiser: list, climb, ratings, styles and its data
+- `src/theme.css`: the look every page shares: colours, type, the top bar. `src/press/`: web versions of the press kit's logo and screenshots
+- `src/layout-viewer/`: what the two share: room drawing, list controls, table, nicknames
 - `src/lib/save/`: lossless save format (`gvas`, `bytes`, `json`), schema-aware editor, diff, name finder, schema
 - `src/lib/`: `workspace` (loaded files, edits, snapshots, baseline), `idb`, `store` (`usePersisted`), `format`
 - `src/content/`: `experiments`, `facts`, the layout catalogs
 - `src/components/`: the save editor's sections
-- `public/layouts/`: the story and Tower layout pages, plain HTML and scripts with their data

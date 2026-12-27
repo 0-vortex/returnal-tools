@@ -29,7 +29,7 @@ export interface HistoryEntry {
 export const RECORD = entries as RecordEntry[]
 export const HISTORY = history as HistoryEntry[]
 
-const REPO = 'https://github.com/0-vortex/returnal-public-tools/blob/main/'
+const REPO = 'https://github.com/0-vortex/returnal-tools/blob/main/'
 
 // GitHub's heading anchors: lower case, punctuation dropped, spaces to hyphens.
 const anchor = (heading: string) =>

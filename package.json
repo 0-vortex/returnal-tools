@@ -1,5 +1,5 @@
 {
-  "name": "@0-vortex/returnal-public-tools",
+  "name": "@0-vortex/returnal-tools",
   "version": "1.0.0",
   "description": "Fan-made Returnal tools in the browser: a save editor, story layouts and Tower layouts",
   "private": true,
@@ -18,9 +18,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/0-vortex/returnal-public-tools.git"
+    "url": "git+https://github.com/0-vortex/returnal-tools.git"
   },
-  "homepage": "https://0-vortex.github.io/returnal-public-tools/",
+  "homepage": "https://0-vortex.github.io/returnal-tools/",
   "dependencies": {
     "@tailwindcss/postcss": "^4.2.1",
     "@tanstack/react-router": "1.166.2",

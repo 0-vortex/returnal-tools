@@ -1,0 +1,43 @@
+@import "../layout-viewer/viewer.css";
+
+.masthead { background: linear-gradient(90deg, var(--night) 8%, #0b141b8c 40%, #0b141b26 75%), linear-gradient(0deg, #0b141be6, transparent 75%), url("../press/hologram-1600.webp") 50% 27% / cover; }
+
+@media (max-width: 760px) { .masthead { background: linear-gradient(0deg, var(--night), #0b141b40 80%), url("../press/hologram-900.webp") 50% 40% / cover; } }
+
+/* ---- the story map: the layout, its legend, and the route under it */
+.mapwrap { grid-column: 1; grid-row: 1; position: relative; min-height: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #142632, var(--night) 75%); }
+.map { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.map.dragging { cursor: grabbing; }
+/* clicking or dragging the map must never select its text or shapes (Safari paints the whole map blue) */
+.mapwrap, .mapwrap *, .strip { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.map ::selection, .mapwrap ::selection { background: transparent; }
+.mapbar { position: absolute; top: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.legend { position: absolute; top: 12px; left: 12px; display: grid; grid-template-columns: auto auto; gap: 3px 16px; max-height: calc(100% - 24px); padding: 12px 14px; overflow: auto; border: 1px solid var(--edge); border-radius: var(--radius); background: #0b141be6; font-size: 13px; }
+.legend label { display: flex; align-items: center; gap: 7px; white-space: nowrap; cursor: pointer; }
+.legend label:hover { color: var(--suit); }
+.legend .head { grid-column: 1 / -1; margin-top: 8px; font-size: 14px; font-weight: 600; font-stretch: 112%; }
+.legend .head:first-child { margin-top: 0; }
+.legend .n { margin-left: auto; padding-left: 10px; }
+.legend .sep { grid-column: 1 / -1; margin: 6px 0 2px; border-top: 1px solid var(--edge); }
+.legend .key { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; color: var(--mist); }
+.legend .key i, .legend .kindkey i { display: inline-block; width: 13px; height: 10px; border-radius: 2px; }
+.legend i.dotline { width: 16px; height: 0; border-top: 3px dotted #ffd23f; border-radius: 0; }
+.legend .kindkey { display: flex; align-items: center; gap: 7px; }
+.legend .heightkey { display: inline-flex; gap: 1px; }
+.legend .heightkey i { width: 8px; }
+
+.room, .icon { cursor: pointer; }
+.room.hot .rim { stroke: #ffffff; stroke-opacity: 1; stroke-width: 2.4px; }
+.lbl { fill: var(--visor); font-size: 12px; font-weight: 500; paint-order: stroke; stroke: var(--night); stroke-width: 3.5px; pointer-events: none; }
+.stepno-g { pointer-events: none; }
+.tipcard svg { display: block; margin: 0 auto 6px; }
+
+.strip { grid-column: 1; grid-row: 2; display: flex; gap: 6px; padding: 12px 20px; overflow-x: auto; border-top: 1px solid var(--edge); background: var(--slate); scrollbar-width: thin; }
+.step { flex: none; display: flex; flex-direction: column; gap: 1px; min-width: 104px; padding: 6px 10px; background: var(--night); text-align: left; }
+.step:hover, .step.hot { border-color: var(--suit); background: var(--raised); }
+.step .k { color: var(--route); font-weight: 700; }
+.step .nm { overflow: hidden; text-overflow: ellipsis; }
+.step .sub { color: var(--mist); font-size: 12.5px; font-weight: 400; }
+.step.tele { border-style: dashed; border-color: var(--mist); }
+.step.card { width: 152px; padding: 6px 9px 8px; }
+.step.card .pic svg { display: block; margin: 0 auto 2px; }

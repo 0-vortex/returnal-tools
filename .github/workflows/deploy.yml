@@ -1,26 +1,15 @@
 name: "Deploy"
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  workflow_call:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
+  packages: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: "☁️ checkout repository"
         uses: actions/checkout@v6
@@ -32,19 +21,18 @@ jobs:
           cache: 'npm'
 
       - name: "📦 install dependencies"
-        run: npm ci
+        uses: bahmutov/npm-install@v1
 
       - name: "📦 build static"
         run: npm run build
         env:
-          # served at https://0-vortex.github.io/returnal-public-tools/ until a custom domain is set
-          BASE_PATH: /returnal-public-tools/
+          # served at https://0-vortex.github.io/returnal-tools/ until a custom domain is set
+          BASE_PATH: /returnal-tools/
 
-      - name: "📤 upload the site"
-        uses: actions/upload-pages-artifact@v4
+      - name: "🚀 deploy static"
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: dist/client
-
-      - name: "🚀 deploy"
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: dist/client
+          commit_message: ${{ github.event.head_commit.message }}
+          enable_jekyll: false

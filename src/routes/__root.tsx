@@ -1,7 +1,10 @@
 import { type ReactNode, useEffect } from 'react'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-import appCss from '../styles.css?url'
+import favicon from '../press/favicon.png'
 
+const FONT = 'https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&display=swap'
+
+// The stylesheets are the routes' own: _site for the index and the save editor, one for each visualiser.
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -12,27 +15,25 @@ export const Route = createRootRoute({
         name: 'description',
         content: 'Fan-made tools for Returnal on PC: a save editor, the story layouts and the Tower of Sisyphus layouts.',
       },
-      { name: 'theme-color', content: '#0d383b' },
+      { name: 'theme-color', content: '#0b141b' },
     ],
     links: [
-      { rel: 'stylesheet', href: appCss },
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'icon', type: 'image/png', href: favicon },
       { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+      { rel: 'preload', as: 'style', href: FONT },
     ],
   }),
   shellComponent: RootDocument,
 })
 
-// The web fonts' stylesheet is added once the page runs, not in the prerendered head: there it
-// blocks the first paint until Google answers. Until it arrives the system fonts show.
-const FONTS = 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap'
-
 function RootDocument({ children }: { children: ReactNode }) {
+  // The font's stylesheet is fetched early and put to use once the page runs: in the prerendered head it would block the
+  // first paint until Google answers. Until then the system font shows.
   useEffect(() => {
-    if (document.querySelector(`link[href="${FONTS}"]`)) return
+    if (document.querySelector(`link[rel="stylesheet"][href="${FONT}"]`)) return
     const link = document.createElement('link')
     link.rel = 'stylesheet'
-    link.href = FONTS
+    link.href = FONT
     document.head.append(link)
   }, [])
   return (

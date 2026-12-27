@@ -4,20 +4,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**returnal-public-tools**: a static site with an index page and three tools: the save editor (`/save-editor/`), the story layouts (`/layouts/index.html`) and the Tower layouts (`/layouts/tower.html`). Every page links back to the index as "Returnal tools". The save editor's target is a full-unlock save with the pre-order suit on PS5, with the PC build as the testbed. Statically prerendered TanStack Start app on GitHub Pages.
+**returnal-tools**: a static site with an index page and three tools: the save editor (`/save-editor/`), the story layouts (`/story-layouts/`) and the Tower layouts (`/tower-layouts/`). Every page links back to the index as "Returnal tools". The save editor's target is a full-unlock save with the pre-order suit on PS5, with the PC build as the testbed. Statically prerendered TanStack Start app on GitHub Pages.
 
 ## Repository
 
 - **Stack**: TanStack Start (React 19) + Tailwind CSS v4 (theme and utilities, no preflight) + TypeScript + Vite
 - **Dev**: `npm run dev` (port 3000) · `npm run build` · `npm run preview`
-- **Hosting**: GitHub Pages; a push to `main` runs `deploy.yml`, which builds and publishes the site
-- **Build output**: `dist/client/`; `BASE_PATH=/returnal-public-tools/` while there is no custom domain
+- **Hosting**: GitHub Pages; `release.yml` (semantic release) calls `deploy.yml` (peaceiris → `gh-pages`), so only a release publishes the site
+- **Build output**: `dist/client/`; `BASE_PATH=/returnal-tools/` while there is no custom domain
 
 ## Layout
 
 - `src/lib/save/`: save format and editing. Keep it free of Node and DOM-only APIs beyond `Uint8Array`/`DataView`.
-- `public/layouts/`: the layout pages, plain HTML and scripts. Their `?v=` strings must change when a script, style or data file does.
-- `idb.ts` and `store.ts` keep their old storage names on purpose: visitors' saved data is stored under them.
+- `src/routes/`: one folder per tool. `_site` holds the index, the save editor and the 404 page with their stylesheet; the visualisers load only their own.
+- `src/story-layouts/`, `src/tower-layouts/`: the two visualisers, each with its pages, model, styles and data. Keep them apart: what both need (room drawing, list controls, table) is in `src/layout-viewer/`.
+- The visualisers' data is generated JSON in each one's `data/`, fetched by a `?url` import, so its address changes with its content. Their filters and layout live in the address after `#`; the pages are drawn in the browser (`ssr: false`).
+- `src/theme.css`: colours, type and the top bar (`src/components/SiteBar.tsx`) of every page. `styles.css` and `viewer.css` build on it: use its variables, not new colours.
+- `src/press/`: web versions of the Returnal press kit's logo and screenshots, the only game art on the site. Pages that show them credit Housemarque and Sony Interactive Entertainment and say the site is fan-made.
+- `idb.ts`, `store.ts` and the visualisers' `srv-…` keys keep their old storage names on purpose: visitors' saved data is stored under them.
 - `src/lib/workspace.tsx`: the uploaded save, edits, history (uploads and downloads) and baseline. `download.ts` hands files to the browser, `idb.ts` is IndexedDB, `store.ts` is `usePersisted` (localStorage, read after mount).
 - `src/content/experiments.ts`: the experiment recipes. `src/content/facts.ts`: claims with confidence and sources.
 - `saves/`: the user's own save files for local testing. Git-ignored; never commit it.

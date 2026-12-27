@@ -57,7 +57,7 @@ export function ShareSave() {
       return
     }
     const note = [
-      'Anonymized with https://0-vortex.github.io/returnal-public-tools/save-editor/',
+      'Anonymized with https://0-vortex.github.io/returnal-tools/save-editor/',
       `on ${new Date().toISOString()}.`,
       '',
       ...report.map((r) => `${r.name}: ${r.removed.length ? `removed ${r.removed.join('; ')}` : 'nothing to remove'}`),

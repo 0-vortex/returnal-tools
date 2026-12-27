@@ -9,86 +9,260 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SaveEditorRouteImport } from './routes/save-editor'
-import { Route as R404RouteImport } from './routes/404'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as SiteRouteImport } from './routes/_site'
+import { Route as TowerLayoutsRouteRouteImport } from './routes/tower-layouts/route'
+import { Route as StoryLayoutsRouteRouteImport } from './routes/story-layouts/route'
+import { Route as TowerLayoutsIndexRouteImport } from './routes/tower-layouts/index'
+import { Route as StoryLayoutsIndexRouteImport } from './routes/story-layouts/index'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as TowerLayoutsMapRouteImport } from './routes/tower-layouts/map'
+import { Route as StoryLayoutsMapRouteImport } from './routes/story-layouts/map'
+import { Route as SiteSaveEditorRouteImport } from './routes/_site/save-editor'
+import { Route as Site404RouteImport } from './routes/_site/404'
 
-const SaveEditorRoute = SaveEditorRouteImport.update({
-  id: '/save-editor',
-  path: '/save-editor',
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
   getParentRoute: () => rootRouteImport,
 } as any)
-const R404Route = R404RouteImport.update({
-  id: '/404',
-  path: '/404',
+const TowerLayoutsRouteRoute = TowerLayoutsRouteRouteImport.update({
+  id: '/tower-layouts',
+  path: '/tower-layouts',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+const StoryLayoutsRouteRoute = StoryLayoutsRouteRouteImport.update({
+  id: '/story-layouts',
+  path: '/story-layouts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TowerLayoutsIndexRoute = TowerLayoutsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => TowerLayoutsRouteRoute,
+} as any)
+const StoryLayoutsIndexRoute = StoryLayoutsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => StoryLayoutsRouteRoute,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const TowerLayoutsMapRoute = TowerLayoutsMapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => TowerLayoutsRouteRoute,
+} as any)
+const StoryLayoutsMapRoute = StoryLayoutsMapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => StoryLayoutsRouteRoute,
+} as any)
+const SiteSaveEditorRoute = SiteSaveEditorRouteImport.update({
+  id: '/save-editor',
+  path: '/save-editor',
+  getParentRoute: () => SiteRoute,
+} as any)
+const Site404Route = Site404RouteImport.update({
+  id: '/404',
+  path: '/404',
+  getParentRoute: () => SiteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/save-editor': typeof SaveEditorRoute
+  '/story-layouts': typeof StoryLayoutsRouteRouteWithChildren
+  '/tower-layouts': typeof TowerLayoutsRouteRouteWithChildren
+  '/': typeof SiteIndexRoute
+  '/404': typeof Site404Route
+  '/save-editor': typeof SiteSaveEditorRoute
+  '/story-layouts/map': typeof StoryLayoutsMapRoute
+  '/tower-layouts/map': typeof TowerLayoutsMapRoute
+  '/story-layouts/': typeof StoryLayoutsIndexRoute
+  '/tower-layouts/': typeof TowerLayoutsIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/save-editor': typeof SaveEditorRoute
+  '/404': typeof Site404Route
+  '/save-editor': typeof SiteSaveEditorRoute
+  '/story-layouts/map': typeof StoryLayoutsMapRoute
+  '/tower-layouts/map': typeof TowerLayoutsMapRoute
+  '/': typeof SiteIndexRoute
+  '/story-layouts': typeof StoryLayoutsIndexRoute
+  '/tower-layouts': typeof TowerLayoutsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/save-editor': typeof SaveEditorRoute
+  '/story-layouts': typeof StoryLayoutsRouteRouteWithChildren
+  '/tower-layouts': typeof TowerLayoutsRouteRouteWithChildren
+  '/_site': typeof SiteRouteWithChildren
+  '/_site/404': typeof Site404Route
+  '/_site/save-editor': typeof SiteSaveEditorRoute
+  '/story-layouts/map': typeof StoryLayoutsMapRoute
+  '/tower-layouts/map': typeof TowerLayoutsMapRoute
+  '/_site/': typeof SiteIndexRoute
+  '/story-layouts/': typeof StoryLayoutsIndexRoute
+  '/tower-layouts/': typeof TowerLayoutsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/404' | '/save-editor'
+  fullPaths:
+    | '/story-layouts'
+    | '/tower-layouts'
+    | '/'
+    | '/404'
+    | '/save-editor'
+    | '/story-layouts/map'
+    | '/tower-layouts/map'
+    | '/story-layouts/'
+    | '/tower-layouts/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/404' | '/save-editor'
-  id: '__root__' | '/' | '/404' | '/save-editor'
+  to:
+    | '/404'
+    | '/save-editor'
+    | '/story-layouts/map'
+    | '/tower-layouts/map'
+    | '/'
+    | '/story-layouts'
+    | '/tower-layouts'
+  id:
+    | '__root__'
+    | '/story-layouts'
+    | '/tower-layouts'
+    | '/_site'
+    | '/_site/404'
+    | '/_site/save-editor'
+    | '/story-layouts/map'
+    | '/tower-layouts/map'
+    | '/_site/'
+    | '/story-layouts/'
+    | '/tower-layouts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  R404Route: typeof R404Route
-  SaveEditorRoute: typeof SaveEditorRoute
+  StoryLayoutsRouteRoute: typeof StoryLayoutsRouteRouteWithChildren
+  TowerLayoutsRouteRoute: typeof TowerLayoutsRouteRouteWithChildren
+  SiteRoute: typeof SiteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/save-editor': {
-      id: '/save-editor'
-      path: '/save-editor'
-      fullPath: '/save-editor'
-      preLoaderRoute: typeof SaveEditorRouteImport
+    '/_site': {
+      id: '/_site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SiteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/404': {
-      id: '/404'
-      path: '/404'
-      fullPath: '/404'
-      preLoaderRoute: typeof R404RouteImport
+    '/tower-layouts': {
+      id: '/tower-layouts'
+      path: '/tower-layouts'
+      fullPath: '/tower-layouts'
+      preLoaderRoute: typeof TowerLayoutsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
+    '/story-layouts': {
+      id: '/story-layouts'
+      path: '/story-layouts'
+      fullPath: '/story-layouts'
+      preLoaderRoute: typeof StoryLayoutsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tower-layouts/': {
+      id: '/tower-layouts/'
+      path: '/'
+      fullPath: '/tower-layouts/'
+      preLoaderRoute: typeof TowerLayoutsIndexRouteImport
+      parentRoute: typeof TowerLayoutsRouteRoute
+    }
+    '/story-layouts/': {
+      id: '/story-layouts/'
+      path: '/'
+      fullPath: '/story-layouts/'
+      preLoaderRoute: typeof StoryLayoutsIndexRouteImport
+      parentRoute: typeof StoryLayoutsRouteRoute
+    }
+    '/_site/': {
+      id: '/_site/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/tower-layouts/map': {
+      id: '/tower-layouts/map'
+      path: '/map'
+      fullPath: '/tower-layouts/map'
+      preLoaderRoute: typeof TowerLayoutsMapRouteImport
+      parentRoute: typeof TowerLayoutsRouteRoute
+    }
+    '/story-layouts/map': {
+      id: '/story-layouts/map'
+      path: '/map'
+      fullPath: '/story-layouts/map'
+      preLoaderRoute: typeof StoryLayoutsMapRouteImport
+      parentRoute: typeof StoryLayoutsRouteRoute
+    }
+    '/_site/save-editor': {
+      id: '/_site/save-editor'
+      path: '/save-editor'
+      fullPath: '/save-editor'
+      preLoaderRoute: typeof SiteSaveEditorRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/404': {
+      id: '/_site/404'
+      path: '/404'
+      fullPath: '/404'
+      preLoaderRoute: typeof Site404RouteImport
+      parentRoute: typeof SiteRoute
     }
   }
 }
 
+interface StoryLayoutsRouteRouteChildren {
+  StoryLayoutsMapRoute: typeof StoryLayoutsMapRoute
+  StoryLayoutsIndexRoute: typeof StoryLayoutsIndexRoute
+}
+
+const StoryLayoutsRouteRouteChildren: StoryLayoutsRouteRouteChildren = {
+  StoryLayoutsMapRoute: StoryLayoutsMapRoute,
+  StoryLayoutsIndexRoute: StoryLayoutsIndexRoute,
+}
+
+const StoryLayoutsRouteRouteWithChildren =
+  StoryLayoutsRouteRoute._addFileChildren(StoryLayoutsRouteRouteChildren)
+
+interface TowerLayoutsRouteRouteChildren {
+  TowerLayoutsMapRoute: typeof TowerLayoutsMapRoute
+  TowerLayoutsIndexRoute: typeof TowerLayoutsIndexRoute
+}
+
+const TowerLayoutsRouteRouteChildren: TowerLayoutsRouteRouteChildren = {
+  TowerLayoutsMapRoute: TowerLayoutsMapRoute,
+  TowerLayoutsIndexRoute: TowerLayoutsIndexRoute,
+}
+
+const TowerLayoutsRouteRouteWithChildren =
+  TowerLayoutsRouteRoute._addFileChildren(TowerLayoutsRouteRouteChildren)
+
+interface SiteRouteChildren {
+  Site404Route: typeof Site404Route
+  SiteSaveEditorRoute: typeof SiteSaveEditorRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  Site404Route: Site404Route,
+  SiteSaveEditorRoute: SiteSaveEditorRoute,
+  SiteIndexRoute: SiteIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  R404Route: R404Route,
-  SaveEditorRoute: SaveEditorRoute,
+  StoryLayoutsRouteRoute: StoryLayoutsRouteRouteWithChildren,
+  TowerLayoutsRouteRoute: TowerLayoutsRouteRouteWithChildren,
+  SiteRoute: SiteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
