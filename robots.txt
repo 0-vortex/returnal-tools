@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://0-vortex.github.io/returnal-tools/sitemap.xml
