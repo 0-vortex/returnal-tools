@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { EXPERIMENTS, statusOf } from '~/content/experiments'
 import { bytes, when } from '~/lib/format'
+import { seo } from '~/lib/seo'
 import { WorkspaceProvider, useWorkspace } from '~/lib/workspace'
 import { Backup } from '~/components/Backup'
 import { Experiments, useCustomExperiments, useExperimentLog } from '~/components/Experiments'
@@ -14,19 +15,18 @@ import { ShareSave } from '~/components/ShareSave'
 import { SiteBar } from '~/components/SiteBar'
 import { Snapshots } from '~/components/Snapshots'
 import { TestRecord } from '~/components/TestRecord'
+import card from '~/press/card-save.jpg'
 
 export const Route = createFileRoute('/_site/save-editor')({
   component: SaveEditorPage,
-  head: () => ({
-    meta: [
-      { title: 'Returnal save editor' },
-      {
-        name: 'description',
-        content:
-          'Inspect, edit and diff Returnal PC saves in the browser, and prove each change in game one at a time: a lossless save format, a field schema, experiments, snapshots and a reference-save name finder.',
-      },
-    ],
-  }),
+  head: () =>
+    seo({
+      path: 'save-editor/',
+      title: 'Returnal save editor',
+      description: 'Open a Returnal PC save in your browser, change any field, compare versions and download the result. The save never leaves your computer.',
+      card,
+      cardAlt: "Selene's crashed ship in the forest, under the Returnal logo and the words Save editor",
+    }),
 })
 
 function Kpis() {

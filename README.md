@@ -67,6 +67,7 @@ The site keeps results per browser. Copy them here once they're confirmed.
 - `src/routes/`: `_site` (the index with the three buttons, `save-editor`, `404`), `story-layouts` and `tower-layouts` (each a list and a `map`)
 - `src/story-layouts/`: the story visualiser: list, map, styles and its data
 - `src/tower-layouts/`: the Tower visualiser: list, climb, ratings, styles and its data
+- `vite.finish.ts`: the build's last step: each page's Content-Security-Policy, `404.html` and the sitemap
 - `src/theme.css`: the look every page shares: colours, type, the top bar. `src/press/`: web versions of the press kit's logo and screenshots
 - `src/layout-viewer/`: what the two share: room drawing, list controls, table, nicknames
 - `src/lib/save/`: lossless save format (`gvas`, `bytes`, `json`), schema-aware editor, diff, name finder, schema

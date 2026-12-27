@@ -189,6 +189,9 @@ tr.cur td { background: var(--card); }
 .keyart h1 { font-size: clamp(20px, 2.5vw, 34px); font-weight: 400; --logo: min(780px, 106vw); }
 /* the logo's smoke runs past its letters: they line up with the text, the smoke hangs out */
 .keyart h1 img { display: block; width: var(--logo); max-width: none; height: auto; margin: calc(var(--logo) * -0.08) 0 calc(var(--logo) * -0.062) calc(var(--logo) * -0.08); }
+.keyart .elsewhere { position: absolute; top: 18px; right: max(5vw, 20px); }
+.keyart .elsewhere a { color: var(--visor); }
+.keyart .elsewhere a:hover { color: var(--suit); }
 .doors { display: flex; }
 .doors a { position: relative; isolation: isolate; flex: 1 1 0; display: flex; align-items: flex-end; overflow: hidden; color: var(--visor); text-decoration: none; transition: flex-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .doors a + a { border-left: 2px solid var(--night); }
@@ -212,7 +215,8 @@ tr.cur td { background: var(--card); }
 @media (prefers-reduced-motion: reduce) { .doors a, .doors .art { transition: none; } }
 @media (max-width: 760px) {
   .index { grid-template-rows: minmax(270px, 38vh) auto auto; }
-  .keyart { align-items: start; padding-top: 22px; }
+  .keyart { align-items: start; padding-top: 50px; }
+  .keyart .elsewhere { top: 10px; }
   .keyart .art { object-position: 74% 80%; }
   .doors { flex-direction: column; }
   .doors a { flex: none; min-height: 216px; }

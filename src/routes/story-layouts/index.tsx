@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Loading } from '~/layout-viewer/Frame'
+import { seo } from '~/lib/seo'
+import card from '~/press/card-story.jpg'
 import { StoryListPage } from '~/story-layouts/StoryListPage'
 import { loadStoryList } from '~/story-layouts/list'
 
@@ -10,5 +12,12 @@ export const Route = createFileRoute('/story-layouts/')({
   staleTime: Infinity,
   component: () => <StoryListPage list={Route.useLoaderData()} />,
   pendingComponent: () => <Loading here="story" />,
-  head: () => ({ meta: [{ title: 'Returnal story layouts' }, { name: 'description', content: 'Filter the story layouts of all six Returnal biomes by route, and see each one as a map.' }] }),
+  head: () =>
+    seo({
+      path: 'story-layouts/',
+      title: 'Returnal story layouts',
+      description: 'All 1,492 story layouts of the six biomes. Filter by route, rooms and pickups, and open any one as a map.',
+      card,
+      cardAlt: 'A hologram scene from Returnal, under the logo and the words Story layouts',
+    }),
 })

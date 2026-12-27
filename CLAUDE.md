@@ -20,6 +20,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `src/story-layouts/`, `src/tower-layouts/`: the two visualisers, each with its pages, model, styles and data. Keep them apart: what both need (room drawing, list controls, table) is in `src/layout-viewer/`.
 - The visualisers' data is generated JSON in each one's `data/`, fetched by a `?url` import, so its address changes with its content. Their filters and layout live in the address after `#`; the pages are drawn in the browser (`ssr: false`).
 - `src/theme.css`: colours, type and the top bar (`src/components/SiteBar.tsx`) of every page. `styles.css` and `viewer.css` build on it: use its variables, not new colours.
+- `src/lib/seo.ts`: each page's title, description and embed, with its 1200x630 card from `src/press/`. `src/lib/site.ts` holds the site's address: change it there if a domain is added.
+- `vite.finish.ts`: the build's last step: each page's Content-Security-Policy (a `<meta>` tag, since GitHub Pages can't send headers), `404.html` and the sitemap. A new outside host (fonts, images, requests) has to be allowed there, and only a build shows a violation: the dev server has no policy.
 - `src/press/`: web versions of the Returnal press kit's logo and screenshots, the only game art on the site. Pages that show them credit Housemarque and Sony Interactive Entertainment and say the site is fan-made.
 - `idb.ts`, `store.ts` and the visualisers' `srv-…` keys keep their old storage names on purpose: visitors' saved data is stored under them.
 - `src/lib/workspace.tsx`: the uploaded save, edits, history (uploads and downloads) and baseline. `download.ts` hands files to the browser, `idb.ts` is IndexedDB, `store.ts` is `usePersisted` (localStorage, read after mount).

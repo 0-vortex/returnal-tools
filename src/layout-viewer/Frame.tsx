@@ -9,7 +9,7 @@ export function Frame({ here, className, about, children }: { here: Tool; classN
     <div className={`viewer ${className}`}>
       <SymbolDefs />
       <SiteBar here={here}>
-        <button type="button" className="end" onClick={() => dialog.current?.showModal()}>
+        <button type="button" onClick={() => dialog.current?.showModal()}>
           About
         </button>
       </SiteBar>
@@ -58,6 +58,9 @@ export function Loading({ here }: { here: Tool }) {
     <div className="viewer">
       <SiteBar here={here} />
       <p className="hint loading">Loading the layouts…</p>
+      <noscript>
+        <p className="hint loading">The layouts are drawn in your browser: this page needs JavaScript.</p>
+      </noscript>
     </div>
   )
 }

@@ -133,7 +133,7 @@ tr.group span { margin-left: 8px; color: var(--mist); font-size: 14px; font-weig
 
 /* ---- the maps: the layout's title, the map, the numbers beside it */
 .title { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 56px; padding: 8px 20px; border-bottom: 1px solid var(--edge); background: var(--slate); }
-.title .seed { font-size: 24px; font-weight: 600; font-stretch: 125%; font-variant-numeric: tabular-nums; }
+.title .seed { margin: 0; font-size: 24px; font-weight: 600; font-stretch: 125%; font-variant-numeric: tabular-nums; }
 .title .badge { padding: 2px 10px; border: 1px solid var(--edge); border-radius: var(--radius); white-space: nowrap; }
 .title .badge.def { border-color: var(--route); color: var(--route); }
 .title .meta { min-width: 0; overflow: hidden; color: var(--mist); text-overflow: ellipsis; }

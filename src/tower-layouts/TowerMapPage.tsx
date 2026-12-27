@@ -87,7 +87,7 @@ function Title({ open, ratings }: { open: Opened; ratings: Ratings }) {
   }
   return (
     <>
-      <span className="seed">{l.s}</span>
+      <h1 className="seed">{l.s}</h1>
       <span className="badge">{PHASE_LABEL[open.phase]}</span>
       <span className="meta">{`${l.t} · folder ${l.st} · file ${l.f} #${l.i}`}</span>
       <span className="spacer" />

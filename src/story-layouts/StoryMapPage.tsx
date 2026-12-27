@@ -59,7 +59,7 @@ function Title({ open: { biome, layout: l } }: { open: Opened }) {
   const speedrunKit = `["${biome.name}"] = { ${l.s} },`
   return (
     <>
-      <span className="seed">{l.s}</span>
+      <h1 className="seed">{l.s}</h1>
       <span className={`badge${l.x ? ' def' : ''}`}>{BADGE[l.c]}</span>
       <span className="meta">{`${biome.name} · ${l.t}${l.v ? ` (${l.v})` : ''} · file ${l.f} #${l.i} · state ${l.st}${l.sf ? ` (${l.sf})` : ''}`}</span>
       <span className="spacer" />

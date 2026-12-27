@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { TOOLS, type Tool } from '~/components/SiteBar'
+import { Elsewhere, TOOLS, type Tool } from '~/components/SiteBar'
+import { seo } from '~/lib/seo'
 import burningSky from '~/press/burning-sky-1600.webp'
 import burningSkySmall from '~/press/burning-sky-900.webp'
+import card from '~/press/card-index.jpg'
 import forest from '~/press/forest-2560.webp'
 import forestSmall from '~/press/forest-1280.webp'
 import hologram from '~/press/hologram-1600.webp'
@@ -11,7 +13,17 @@ import logoSmall from '~/press/returnal-logo-700.webp'
 import ship from '~/press/ship-1600.webp'
 import shipSmall from '~/press/ship-900.webp'
 
-export const Route = createFileRoute('/_site/')({ component: Home })
+export const Route = createFileRoute('/_site/')({
+  component: Home,
+  head: () =>
+    seo({
+      path: '',
+      title: 'Returnal tools',
+      description: 'Fan-made tools for Returnal: edit a PC save, find a story layout by its route, or pick a Tower of Sisyphus climb by its rooms.',
+      card,
+      cardAlt: 'Selene in front of an overgrown wall, under the Returnal logo and the words Fan-made tools',
+    }),
+})
 
 const DOORS: Record<Tool, { what: string; art: [small: string, large: string] }> = {
   save: { what: 'Open a PC save, change it and download the result. It never leaves your browser.', art: [shipSmall, ship] },
@@ -28,6 +40,7 @@ function Home() {
           <img src={logo} srcSet={`${logoSmall} 700w, ${logo} 1400w`} sizes="(max-width: 760px) 100vw, 780px" width={1400} height={361} alt="Returnal" />
           <span>Fan-made tools</span>
         </h1>
+        <Elsewhere />
       </header>
       <nav className="doors" aria-label="Tools">
         {TOOLS.map((t) => {
