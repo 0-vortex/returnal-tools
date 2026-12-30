@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.2.0](https://github.com/0-vortex/returnal-tools/compare/v1.1.1...v1.2.0) (2026-12-30)
+
+### 🍕 Features
+
+* New Game+ story layouts, with a switch for the sunface run ([9dbd588](https://github.com/0-vortex/returnal-tools/commit/9dbd588bc5796e3598a9f167c848ba46e9177325))
+
 ## [1.1.1](https://github.com/0-vortex/returnal-tools/compare/v1.1.0...v1.1.1) (2026-12-27)
 
 ### 🐛 Bug Fixes
