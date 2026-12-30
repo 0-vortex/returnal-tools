@@ -29,6 +29,8 @@
 
 .room, .icon { cursor: pointer; }
 .room.hot .rim { stroke: #ffffff; stroke-opacity: 1; stroke-width: 2.4px; }
+/* the sunface fragment's room */
+.room.sun .rim { stroke: #ffb03a; stroke-opacity: 1; stroke-width: 2.4px; }
 .lbl { fill: var(--visor); font-size: 12px; font-weight: 500; paint-order: stroke; stroke: var(--night); stroke-width: 3.5px; pointer-events: none; }
 .stepno-g { pointer-events: none; }
 .tipcard svg { display: block; margin: 0 auto 6px; }

@@ -17,6 +17,7 @@ import {
 import { COUNT_LABEL, type Shape, fmt, nick, range } from '~/layout-viewer/rooms'
 import listUrl from './data/list.json?url'
 import { mapUrl } from './links'
+import { type Sunface, TRIPS, type Trip, isTrip, metresOn, rankOn } from './sunface'
 
 // The story list: every layout's numbers, its filters and their text in the address.
 
@@ -34,38 +35,51 @@ type RawLayout = {
   cr: number[] // counts on the route, named by the list's counts
   cl: number[] // counts in the whole layout
   tw?: 'fast' | 'slow' // Derelict Citadel's central tower
+  sun?: Sunface // New Game+ layouts
 }
 type Biome = { slug: string; name: string; names: string[]; types: string[]; thumbs: (Shape | null)[]; lk: string[] }
 type Category = { key: string; label: string; b: number; c: string; title: string }
 type RawList = { biomes: Biome[]; sets: Category[]; layouts: RawLayout[]; k: string[]; counts: string[] }
 
-export type StoryRow = RawLayout & { i: number; slug: string; set: string; names: string[]; text: string }
+export type StoryRow = RawLayout & { i: number; slug: string; set: string; names: string[]; state: string; text: string }
 export type StoryList = { biomes: Biome[]; sets: Category[]; rows: StoryRow[]; keyAt: Record<string, number>; countAt: Record<string, number> }
 
 const places = (names: string[]) => Object.fromEntries(names.map((n, i) => [n, i]))
 let ready: Promise<StoryList> | undefined
 export function loadStoryList(): Promise<StoryList> {
-  ready ??= loadOnce<RawList>(listUrl).then((raw) => ({
-    biomes: raw.biomes,
-    sets: raw.sets,
-    keyAt: places(raw.k),
-    countAt: places(raw.counts),
-    rows: raw.layouts.map((l, i) => {
-      const biome = raw.biomes[l.b]
-      const names = l.rt.map((id) => biome.names[id])
-      const text = [String(l.s), biome.name, l.t, l.sf, l.st, l.v, l.tw ? `${l.tw} tower` : '', ...names, ...names.map(nick)].join(' ').toLowerCase()
-      return { ...l, i, slug: biome.slug, set: raw.sets[l.c].key, names, text }
-    }),
-  }))
+  ready ??= loadOnce<RawList>(listUrl).then((raw) => {
+    // every story flag of a biome: New Game+ has all of them set, or all but a few
+    const flags = raw.biomes.map((_, b) => [...new Set(raw.layouts.flatMap((l) => (l.b === b && l.sf ? l.sf.split(', ') : [])))])
+    const stateOf = (l: RawLayout) => {
+      if (!l.sun) return l.sf || (l.x ? '(none)' : 'first visit')
+      const set = new Set(l.sf.split(', '))
+      const missing = flags[l.b].filter((name) => !set.has(name))
+      return missing.length ? `all but ${missing.join(', ')}` : 'all flags'
+    }
+    return {
+      biomes: raw.biomes,
+      sets: raw.sets,
+      keyAt: places(raw.k),
+      countAt: places(raw.counts),
+      rows: raw.layouts.map((l, i) => {
+        const biome = raw.biomes[l.b]
+        const names = l.rt.map((id) => biome.names[id])
+        const text = [String(l.s), biome.name, l.t, l.sf, l.st, l.v, l.tw ? `${l.tw} tower` : '', ...names, ...names.map(nick)].join(' ').toLowerCase()
+        return { ...l, i, slug: biome.slug, set: raw.sets[l.c].key, names, state: stateOf(l), text }
+      }),
+    }
+  })
   ready.catch(() => (ready = undefined))
   return ready
 }
 
-// categories in run order: Overgrown Ruins' tutorial and true biome 1, each other biome's first visit, other story states
-export const isOther = (c: Category) => c.c === 'other'
-export const groupOf = (list: StoryList, l: StoryRow) => (isOther(list.sets[l.c]) ? 1000 + l.b : l.c)
+// categories in run order: Overgrown Ruins' tutorial and true biome 1, each other biome's first visit, New Game+, other
+// story states. The last two hold every biome.
+export const isMixed = (c: Category) => c.b < 0
+export const isNewGamePlus = (c: Category) => c.c === 'ngplus'
+export const groupOf = (list: StoryList, l: StoryRow) => (isMixed(list.sets[l.c]) ? 1000 * (l.c + 1) + l.b : l.c)
 export const groupName = (list: StoryList, l: StoryRow) =>
-  isOther(list.sets[l.c]) ? `${list.sets[l.c].label}: ${list.biomes[l.b].name}` : list.sets[l.c].label
+  isMixed(list.sets[l.c]) ? `${list.sets[l.c].label}: ${list.biomes[l.b].name}` : list.sets[l.c].label
 
 // ---- columns
 export type Where = 'route' | 'layout'
@@ -89,17 +103,19 @@ const COUNTED: Record<string, Spec> = {
   shops: { label: 'Shops' },
 }
 
-/** The table's columns; the counts are the route's or the whole layout's. */
-export function storyColumns(list: StoryList, where: Where): Column<StoryRow>[] {
+/** The table's columns; the counts are the route's or the whole layout's, and the sunface run's metres are the trip's. */
+export function storyColumns(list: StoryList, where: Where, trip: Trip = 'fragment'): Column<StoryRow>[] {
   const key = (name: string) => (l: StoryRow) => l.k[list.keyAt[name]]
   const count = (name: string) => (l: StoryRow) => (where === 'route' ? l.cr : l.cl)[list.countAt[name]]
-  const numbers = (k: string, label: string, title: string, get: (l: StoryRow) => number): Column<StoryRow> => ({ key: k, label, title, get, show: (l) => fmt(get(l)) })
+  const numbers = (k: string, label: string, title: string, get: (l: StoryRow) => number | null): Column<StoryRow> => ({ key: k, label, title, get, show: (l) => fmt(get(l)) })
   const texts = (k: string, label: string, title: string, get: (l: StoryRow) => string): Column<StoryRow> => ({ key: k, label, title, text: true, get, show: get })
   return [
     { key: 's', label: 'Seed', title: 'Seed', cls: 'seed', noFilter: true, get: (l) => l.s, show: (l) => String(l.s) },
-    { ...texts('state', 'Story state', "the story flags set in the layout's story state; first visit when none is", (l) => l.sf || (l.x ? '(none)' : 'first visit')), widest: 20 },
+    { ...texts('state', 'Story state', "the story flags set in the layout's story state; first visit when none is", (l) => l.state), widest: 20 },
     { ...texts('t', 'Templates', "the room templates of the layout's variant", (l) => l.t), widest: 17 },
     texts('tw', 'Tower', "Derelict Citadel's central tower, a reading not checked in game: fast with the lower floor CI_CentralTower_Floor_05 (6 grapple hooks and a floater), slow with Floor_06 (1 and 1). Route metres don't count its climb.", (l) => l.tw || ''),
+    numbers('sunTo', 'Fragment', "New Game+: metres from the start to the sunface fragment's spot, door to door", (l) => l.sun?.to ?? null),
+    numbers('sunTrip', 'Trip', `New Game+: metres of the sunface run's whole trip, door to door: ${TRIPS.find((t) => t.key === trip)!.title}`, (l) => metresOn(l.sun, trip)),
     numbers('routeHops', 'Rooms', 'rooms on the route', key('routeHops')),
     numbers('routeMetres', 'Metres', 'route metres walked: straight lines between room centres', key('routeMetres')),
     numbers('teleports', 'Teleports', 'teleports the route takes', key('teleports')),
@@ -131,11 +147,15 @@ export type Filters = {
   where: Where
   q: string
   tower: '' | 'fast' | 'slow'
+  /** The sunface run's trip: only SpeedrunKit's shortest layouts for it. */
+  trip: '' | Trip
+  /** A biome of New Game+, picked for its route steps. */
+  biome: string
   numbers: NumberFilter[]
   steps: Steps
   sort: Sort
 }
-const USUAL: Sort = { key: 'score', dir: 1 }
+export const USUAL: Sort = { key: 'score', dir: 1 }
 
 export function filtersToText(f: Filters) {
   const p = new URLSearchParams()
@@ -143,6 +163,8 @@ export function filtersToText(f: Filters) {
   if (f.where !== 'route') p.set('where', f.where)
   if (f.q) p.set('q', f.q)
   if (f.tower) p.set('tower', f.tower)
+  if (f.trip) p.set('sunface', f.trip)
+  if (f.biome) p.set('in', f.biome)
   if (f.numbers.length) p.set('f', filtersText(f.numbers))
   if (f.steps.size) p.set('steps', stepsText(f.steps))
   const sort = sortText(f.sort, USUAL)
@@ -154,11 +176,15 @@ export function filtersFromText(list: StoryList, text: string): Filters {
   const sets = new Set(list.sets.map((x) => x.key))
   const keys = new Set(storyColumns(list, 'route').map((c) => c.key))
   const tower = p.get('tower')
+  const trip = p.get('sunface')
+  const biome = p.get('in')
   return {
     sets: new Set((p.get('b') || '').split(',').filter((x) => sets.has(x))),
     where: p.get('where') === 'layout' ? 'layout' : 'route',
     q: p.get('q') || '',
     tower: tower === 'fast' || tower === 'slow' ? tower : '',
+    trip: isTrip(trip) ? trip : '',
+    biome: list.biomes.find((b) => b.slug === biome)?.slug ?? '',
     numbers: parseFilters(p.get('f'), keys),
     steps: parseSteps(p.get('steps'), (name) => !!name),
     sort: parseSort(p.get('sort'), keys, USUAL),
@@ -172,7 +198,9 @@ export function matcher(f: Filters, column: Map<string, Column<StoryRow>>) {
   return (l: StoryRow, { skipStep, anySet = false }: { skipStep?: number | 'all'; anySet?: boolean } = {}) => {
     if (!anySet && f.sets.size && !f.sets.has(l.set)) return false
     if (!passes(l, f.numbers, column)) return false
+    if (!anySet && f.biome && l.slug !== f.biome) return false
     if (f.tower && l.tw !== f.tower) return false
+    if (f.trip && !rankOn(l.sun, f.trip)) return false
     if (skipStep !== 'all') for (const [i, name] of f.steps) if (i !== skipStep && l.names[i] !== name) return false
     return tokens.every((t) => l.text.includes(t))
   }
@@ -184,4 +212,4 @@ export function sortRows(list: StoryList, rows: StoryRow[], sort: Sort, column: 
   return rows.sort((a, b) => groupOf(list, a) - groupOf(list, b) || compare(col, sort.dir, a, b) || metres(a) - metres(b) || a.s - b.s)
 }
 
-export const rowUrl = (l: StoryRow) => mapUrl(l.slug, l.s)
+export const rowUrl = (l: StoryRow, trip: Filters['trip'] = '') => mapUrl(l.slug, l.s, trip)

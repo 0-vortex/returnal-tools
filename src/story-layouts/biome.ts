@@ -1,6 +1,7 @@
 import { loadOnce } from '~/layout-viewer/browser'
 import { type Point, type RoomContent, type Shape, nick } from '~/layout-viewer/rooms'
 import { loadStoryList } from './list'
+import { type RouteOf, SPOTS, type Sunface, roomsOn } from './sunface'
 
 // One biome's layouts, for the map page.
 
@@ -9,7 +10,7 @@ export type Layout = {
   s: number // seed
   st: string // story state
   x: 0 | 1
-  c: 'tutorial' | 'true1' | 'first' | 'other'
+  c: 'tutorial' | 'true1' | 'first' | 'ngplus' | 'other'
   sf: string // story flags set
   v: string
   t: string // templates
@@ -25,6 +26,7 @@ export type Layout = {
   mp: number[] // main-path rooms
   ex: [number, number, number][] // exits: room, rooms and metres to it
   loc: Placed[]
+  sun?: Sunface // New Game+ layouts
   tw?: { k: string; f: string[]; z: [number, number] | null }
   k: Record<'rooms' | 'mainpath' | 'bossHops' | 'bossMetres' | 'routeHops' | 'routeMetres' | 'teleports' | 'lockdownsExpected' | 'score', number> & {
     route: Record<string, number>
@@ -42,7 +44,8 @@ export type Biome = {
   content: Record<string, RoomContent>
   layouts: Layout[]
 }
-export type Opened = { biome: Biome; layout: Layout }
+/** route: what the layout's r holds, when it isn't the route to the boss. */
+export type Opened = { biome: Biome; layout: Layout; route?: RouteOf }
 
 const files = import.meta.glob<string>('./data/biomes/*.json', { query: '?url', import: 'default', eager: true })
 const fileOf = (slug: string) => files[`./data/biomes/${slug}.json`]
@@ -64,11 +67,20 @@ export async function openLayout(address: string): Promise<Opened> {
   return { biome, layout }
 }
 
+/** The layout with another route for the map to draw. */
+export function along(open: Opened, route: RouteOf): Opened {
+  const rooms = route === 'boss' ? null : roomsOn(open.layout.sun, route)
+  return rooms ? { ...open, route, layout: { ...open.layout, r: rooms } } : open
+}
+
 export const roomName = ({ biome, layout }: Opened, i: number) => biome.names[layout.n[i]]
 export const roomType = ({ biome, layout }: Opened, i: number) => biome.types[layout.n[i]]
 export const roomShape = ({ biome, layout }: Opened, i: number) => biome.shapes[layout.n[i]]
 export const roomContent = ({ biome, layout }: Opened, i: number): RoomContent | undefined => biome.content[`${layout.n[i]}|${layout.st}`]
 export const short = (name: string) => nick(name) || name.replace(/^(AF|SW|CD|CI|IC|UR)_/, '')
+
+/** The room with the biome's sunface fragment, in the layouts of the sunface run, or -1. */
+export const fragmentRoom = ({ biome, layout }: Opened) => (layout.sun ? layout.n.findIndex((id) => biome.names[id] in SPOTS) : -1)
 
 /** The route's rooms in the order a run first enters them. */
 export const routeOrder = (l: Layout) => [...new Set(l.r)]

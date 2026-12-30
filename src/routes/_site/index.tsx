@@ -27,7 +27,7 @@ export const Route = createFileRoute('/_site/')({
 
 const DOORS: Record<Tool, { what: string; art: [small: string, large: string] }> = {
   save: { what: 'Open a PC save, change it and download the result. It never leaves your browser.', art: [shipSmall, ship] },
-  story: { what: '1,492 layouts of the six biomes. Filter them by route and open any one as a map.', art: [hologramSmall, hologram] },
+  story: { what: '2,262 layouts of the six biomes. Filter them by route and open any one as a map.', art: [hologramSmall, hologram] },
   tower: { what: '24,600 climbs of the Tower of Sisyphus. Find yours by its rooms, and rate them.', art: [burningSkySmall, burningSky] },
 }
 

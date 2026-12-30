@@ -14,23 +14,30 @@ import {
   MOST_FIRST,
   type StoryList,
   type StoryRow,
+  USUAL,
   type Where,
   filtersFromText,
   filtersToText,
   groupName,
   groupOf,
-  isOther,
+  isMixed,
+  isNewGamePlus,
   matcher,
   rowUrl,
   sortRows,
   storyColumns,
 } from './list'
+import { TRIPS, type Trip } from './sunface'
 
 // Older visits stored their last filters under this key: keep it.
 const REMEMBERED = 'srv-list'
 const FILTER_OPS: Op[] = ['ge', 'le', 'eq']
 const TOWER_TITLE =
   "Derelict Citadel's central tower: fast with the lower floor CI_CentralTower_Floor_05 (6 grapple hooks and a floater), slow with Floor_06 (1 and 1). A reading not checked in game."
+
+const TRIP_TITLE = "The trips of SpeedrunKit 0.18.0's sunface run, after the first Ophion kill. Each shows the 50 shortest layouts per biome and story state that it draws from."
+/** What a change of category leaves behind: the picks inside the one before. */
+const AFRESH = { steps: new Map(), biome: '' }
 
 export function StoryListPage({ list }: { list: StoryList }) {
   // the address holds the filters, so a filtered list is a link; without any, the last ones used
@@ -53,12 +60,13 @@ export function StoryListPage({ list }: { list: StoryList }) {
 
   const all = useMemo(() => {
     const seed = (l: StoryRow) => (
-      <a href={rowUrl(l)} target="_blank" rel="noopener">
+      <a href={rowUrl(l, f.trip)} target="_blank" rel="noopener">
         {l.s}
       </a>
     )
-    return storyColumns(list, f.where).map((c) => (c.key === 's' ? { ...c, cell: seed } : c))
-  }, [list, f.where])
+    return storyColumns(list, f.where, f.trip || undefined).map((c) => (c.key === 's' ? { ...c, cell: seed } : c))
+  }, [list, f.where, f.trip])
+  const url = useCallback((l: StoryRow) => rowUrl(l, f.trip), [f.trip])
   const column = useMemo(() => new Map(all.map((c) => [c.key, c])), [all])
   const { rows, sets } = useMemo(() => {
     const matches = matcher(f, column)
@@ -72,13 +80,18 @@ export function StoryListPage({ list }: { list: StoryList }) {
 
   // the same columns, as wide, in every category
   const widths = useMemo(() => columnWidths(all, list.rows), [list, all])
-  const pool = useMemo(() => list.rows.filter((l) => !f.sets.size || f.sets.has(l.set)), [list, f.sets])
+  const pool = useMemo(() => list.rows.filter((l) => (!f.sets.size || f.sets.has(l.set)) && (!f.biome || l.slug === f.biome)), [list, f.sets, f.biome])
   const asksTower = !!f.tower || pool.some((l) => l.tw)
+  const asksTrip = !!f.trip || pool.some((l) => l.sun)
   const grouped = !f.sets.size || rows.some((l) => groupOf(list, l) !== groupOf(list, rows[0]))
-  // the route steps belong to one category: Overgrown Ruins' tutorial or true biome 1, or another biome's first visit
+  // the route steps belong to one biome of one category: a first visit, or a biome of New Game+
   const at = f.sets.size === 1 ? list.sets.findIndex((x) => f.sets.has(x.key)) : -1
-  const category = at >= 0 && !isOther(list.sets[at]) ? { at } : null
-  const filtered = f.numbers.length || f.steps.size || f.q || f.tower
+  const plus = at >= 0 && isNewGamePlus(list.sets[at])
+  const biomeAt = at < 0 ? -1 : plus ? list.biomes.findIndex((b) => b.slug === f.biome) : list.sets[at].b
+  const filtered = f.numbers.length || f.steps.size || f.q || f.tower || f.trip || f.biome
+  // the shortest trips first, until another column is picked
+  const pickTrip = (trip: Filters['trip']) =>
+    change({ trip, sort: trip && f.sort.key === USUAL.key ? { key: 'sunTrip', dir: 1 } : !trip && f.sort.key === 'sunTrip' ? USUAL : f.sort })
 
   return (
     <Frame
@@ -88,7 +101,7 @@ export function StoryListPage({ list }: { list: StoryList }) {
     >
       <div className="masthead">
         <h1>Story layouts</h1>
-        <SetPicker label="Category" allTitle="Every category, one after the other" sets={sets} picked={f.sets} onPick={(picked) => change({ sets: picked, steps: new Map() })} />
+        <SetPicker label="Category" allTitle="Every category, one after the other" sets={sets} picked={f.sets} onPick={(picked) => change({ sets: picked, ...AFRESH })} />
       </div>
       <div className="work split">
         <div className="controls">
@@ -112,25 +125,44 @@ export function StoryListPage({ list }: { list: StoryList }) {
           <p className="count" role="status">
             {`${rows.length.toLocaleString('en-GB')} of ${pool.length.toLocaleString('en-GB')} layouts`}
           </p>
-          <FilterChips filters={f.numbers} column={column} onChange={(numbers) => change({ numbers })} />
-          {inOrder(f.steps).map(([i, name]) => (
-            <Chip key={i} title={`Remove: ${name}`} onRemove={() => change({ steps: withStep(f.steps, i, name) })}>
-              {`Step ${i + 1}: `}
-              <b>{short(name)}</b>
-            </Chip>
-          ))}
-          {f.tower && (
-            <Chip onRemove={() => change({ tower: '' })}>
-              {'Central tower: '}
-              <b>{f.tower}</b>
-            </Chip>
+          {(f.numbers.length > 0 || f.steps.size > 0 || f.biome || f.tower) && (
+            <div className="picks">
+              <FilterChips filters={f.numbers} column={column} onChange={(numbers) => change({ numbers })} />
+              {inOrder(f.steps).map(([i, name]) => (
+                <Chip key={i} title={`Remove: ${name}`} onRemove={() => change({ steps: withStep(f.steps, i, name) })}>
+                  {`Step ${i + 1}: `}
+                  <b>{short(name)}</b>
+                </Chip>
+              ))}
+              {f.biome && (
+                <Chip onRemove={() => change(AFRESH)}>
+                  {'Biome: '}
+                  <b>{list.biomes.find((b) => b.slug === f.biome)?.name}</b>
+                </Chip>
+              )}
+              {f.tower && (
+                <Chip onRemove={() => change({ tower: '' })}>
+                  {'Central tower: '}
+                  <b>{f.tower}</b>
+                </Chip>
+              )}
+            </div>
           )}
           {!!filtered && (
-            <button type="button" className="ghost" onClick={() => change({ numbers: [], steps: new Map(), q: '', tower: '' })}>
+            <button type="button" className="ghost" onClick={() => change({ numbers: [], q: '', tower: '', trip: '', sort: f.sort.key === 'sunTrip' ? USUAL : f.sort, ...AFRESH })}>
               Clear filters
             </button>
           )}
           <span className="spacer" />
+          {asksTrip && (
+            <Toggle<'' | Trip>
+              label="Sunface run"
+              title={TRIP_TITLE}
+              value={f.trip}
+              options={[['', 'any'], ...TRIPS.map((t): [Trip, string, string] => [t.key, t.label, t.title])]}
+              onPick={pickTrip}
+            />
+          )}
           {asksTower && (
             <Toggle<Filters['tower']>
               label="Central tower"
@@ -150,19 +182,25 @@ export function StoryListPage({ list }: { list: StoryList }) {
             <h2>Route steps</h2>
           </summary>
           <div className="steps">
-            {category ? (
-              <RouteSteps list={list} at={category.at} f={f} matches={matcher(f, column)} onPick={(i, name) => change({ steps: withStep(f.steps, i, name) })} />
+            {biomeAt >= 0 ? (
+              <RouteSteps list={list} at={at} biomeAt={biomeAt} f={f} matches={matcher(f, column)} onPick={(i, name) => change({ steps: withStep(f.steps, i, name) })} />
             ) : (
               <>
                 <p className="hint">Pick a biome to choose its route room by room.</p>
                 <div className="choices">
-                  {sets
-                    .filter((x) => !isOther(x))
-                    .map((x) => (
-                      <button key={x.key} type="button" title={x.title} onClick={() => change({ sets: new Set([x.key]), steps: new Map() })}>
-                        {x.label}
-                      </button>
-                    ))}
+                  {plus
+                    ? list.biomes.map((b) => (
+                        <button key={b.slug} type="button" onClick={() => change({ ...AFRESH, biome: b.slug })}>
+                          {b.name}
+                        </button>
+                      ))
+                    : sets
+                        .filter((x) => !isMixed(x))
+                        .map((x) => (
+                          <button key={x.key} type="button" title={x.title} onClick={() => change({ sets: new Set([x.key]), ...AFRESH })}>
+                            {x.label}
+                          </button>
+                        ))}
                 </div>
               </>
             )}
@@ -177,7 +215,7 @@ export function StoryListPage({ list }: { list: StoryList }) {
           sort={f.sort}
           empty="No layout matches these filters."
           group={grouped ? { of: (l) => groupOf(list, l), name: (l) => groupName(list, l) } : undefined}
-          url={rowUrl}
+          url={url}
           onSort={(key) => change({ sort: { key, dir: f.sort.key === key ? (f.sort.dir > 0 ? -1 : 1) : MOST_FIRST.has(key) ? -1 : 1 } })}
           onMore={() => setLimit((n) => n + PAGE)}
         />
@@ -200,13 +238,12 @@ export function StoryListPage({ list }: { list: StoryList }) {
   )
 }
 
-type StepsProps = { list: StoryList; at: number; f: Filters; matches: ReturnType<typeof matcher>; onPick: (i: number, name: string) => void }
+type StepsProps = { list: StoryList; at: number; biomeAt: number; f: Filters; matches: ReturnType<typeof matcher>; onPick: (i: number, name: string) => void }
 /** lawyerbodoh's board as a filter: for each step of the route, the rooms a run can meet there, with how many layouts. */
-function RouteSteps({ list, at, f, matches, onPick }: StepsProps) {
+function RouteSteps({ list, at, biomeAt, f, matches, onPick }: StepsProps) {
   const [prefs, savePrefs] = usePrefs()
-  const category = list.sets[at]
-  const biome = list.biomes[category.b]
-  const pool = list.rows.filter((l) => l.c === at && matches(l, { skipStep: 'all' }))
+  const biome = list.biomes[biomeAt]
+  const pool = list.rows.filter((l) => l.c === at && l.b === biomeAt && matches(l, { skipStep: 'all' }))
   const length = pool.reduce((most, l) => Math.max(most, l.names.length), 0)
   const steps: Step[] = []
   for (let i = 0; i < length; i++) {

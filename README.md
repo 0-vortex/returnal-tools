@@ -3,7 +3,7 @@
 Fan-made tools for Returnal on PC, in the browser: https://0-vortex.github.io/returnal-tools/
 
 - **[Save editor](https://0-vortex.github.io/returnal-tools/save-editor/):** open a save, edit it, download the result. Saves never leave the browser.
-- **[Story layouts](https://0-vortex.github.io/returnal-tools/story-layouts/):** the layouts of the six story biomes, filtered by route and drawn as maps.
+- **[Story layouts](https://0-vortex.github.io/returnal-tools/story-layouts/):** the layouts of the six story biomes, filtered by route and drawn as maps. New Game+ has the shortest layouts for collecting the sunface fragments, the ones SpeedrunKit 0.18.0 draws from.
 - **[Tower layouts](https://0-vortex.github.io/returnal-tools/tower-layouts/):** the climbs of the Tower of Sisyphus, with room ratings.
 
 Not affiliated with Housemarque or Sony Interactive Entertainment. No game files are included. The logo and pictures in `src/press/` belong to Housemarque and Sony Interactive Entertainment and come from the Returnal press kit.

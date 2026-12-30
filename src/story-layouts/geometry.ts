@@ -1,5 +1,6 @@
 import { type Kind, type Point, bandsOf, kindOf } from '~/layout-viewer/rooms'
-import { type Layout, type Opened, roomContent, roomName, roomShape, roomType, routeOrder } from './biome'
+import { type Layout, type Opened, fragmentRoom, roomContent, roomName, roomShape, roomType, routeOrder } from './biome'
+import { SPOTS } from './sunface'
 
 // A layout as a map: world centimetres seen from above, turned as the visitor chose.
 
@@ -21,6 +22,7 @@ export type MapRoom = {
 export type MapGeometry = {
   rooms: MapRoom[]
   placed: Point[] // where each of the layout's placed things is
+  fragment: { room: number; at: Point } | null // the sunface fragment's spot
   bounds: Box
   routeBounds: Box | null
   /** The route door to door, and the jumps where no door joins two rooms. */
@@ -172,7 +174,16 @@ export function buildMap(open: Opened, turns: number): MapGeometry {
     }
   })
 
-  // the route, door to door from the start room; a step with no door is a jump
+  const sunRoom = fragmentRoom(open)
+  let fragment: MapGeometry['fragment'] = null
+  if (sunRoom >= 0) {
+    const [x, y, , c, s] = l.g[sunRoom]
+    const [sx, sy] = SPOTS[roomName(open, sunRoom)]
+    fragment = { room: sunRoom, at: move(project(sx * c - sy * s + x, sx * s + sy * c + y), sunRoom) }
+  }
+
+  // the route, door to door from the start room; a step with no door is a jump. A trip for the fragment goes to its spot
+  let toSpot = open.route === 'fragment' || open.route === 'house-fragment' ? fragment : null
   const walked: Point[][] = []
   const jumps: Point[][] = []
   if (l.r.length) {
@@ -185,19 +196,26 @@ export function buildMap(open: Opened, turns: number): MapGeometry {
       if (door) {
         at = move(project(door[2], door[3]), door[0])
         run.push(at)
-        continue
+      } else {
+        if (run.length > 1) walked.push(run)
+        jumps.push([at, rooms[b].at])
+        at = rooms[b].at
+        run = [at]
       }
-      if (run.length > 1) walked.push(run)
-      jumps.push([at, rooms[b].at])
-      at = rooms[b].at
-      run = [at]
+      if (toSpot?.room === b) {
+        at = toSpot.at
+        run.push(at)
+        toSpot = null
+      }
     }
-    run.push(rooms[l.r[l.r.length - 1]].at)
+    const last = l.r[l.r.length - 1]
+    if (!(open.route && fragment?.room === last)) run.push(rooms[last].at)
     walked.push(run)
   }
 
   return {
     rooms,
+    fragment,
     placed: l.loc.map(([room, , , x, y]) => move(project(x, y), room)),
     bounds: around(rooms.filter((r) => r.walkable).map((r) => r.box), 1500) ?? [0, 0, 1, 1],
     routeBounds: around(routeOrder(l).map((i) => rooms[i].box), 2500),

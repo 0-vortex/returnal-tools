@@ -178,6 +178,15 @@ export const SYMBOLS: Record<string, { colour: string; mark: ReactNode }> = {
       </>
     ),
   },
+  sunface: {
+    colour: '#ffb03a',
+    mark: (
+      <>
+        <path d="M0-6.6 1.5-3.7 4.7-4.7 3.7-1.5 6.6 0 3.7 1.5 4.7 4.7 1.5 3.7 0 6.6-1.5 3.7-4.7 4.7-3.7 1.5-6.6 0-3.7-1.5-4.7-4.7-1.5-3.7z" fill="#ffb03a" stroke="#06110f" strokeWidth=".9" strokeLinejoin="round" />
+        <circle r="2" fill="#06110f" />
+      </>
+    ),
+  },
   start: {
     colour: '#ffd23f',
     mark: (

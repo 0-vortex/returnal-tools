@@ -1,22 +1,27 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CopyButton, Frame, Row } from '~/layout-viewer/Frame'
+import { Toggle } from '~/layout-viewer/ListControls'
 import { type CardDoor, RoomCard } from '~/layout-viewer/RoomCard'
-import { useHash, usePrefs } from '~/layout-viewer/browser'
+import { setHash, useHash, usePrefs } from '~/layout-viewer/browser'
 import { GROUPS, KINDS, KIND_COLOUR, type Point, countRows, fmt, groupLabel, isDoor, mix, named, nick, range, shade, toRoom } from '~/layout-viewer/rooms'
 import { Mark, Pic, SYMBOLS } from '~/layout-viewer/symbols'
 import { useTip } from '~/layout-viewer/useTip'
 import { STORY_ABOUT } from './about'
-import { LOCK_SAYS, LOCK_SHORT, type Opened, doorBetween, openLayout, roomContent, roomName, roomShape, roomType, routeOrder, short } from './biome'
+import { LOCK_SAYS, LOCK_SHORT, type Opened, along, doorBetween, openLayout, roomContent, roomName, roomShape, roomType, routeOrder, short } from './biome'
 import { type MapGeometry, buildMap } from './geometry'
 import { LIST_URL } from './links'
+import { type RouteOf, TRIPS, metresOn, rankOn, routesOf } from './sunface'
 
 const ROUTE = '#ffd23f'
 const INK = '#071012'
-const BADGE = { tutorial: 'tutorial', true1: 'true biome 1', first: 'first visit', other: 'SpeedrunKit default for its story state' }
+const BADGE = { tutorial: 'tutorial', true1: 'true biome 1', first: 'first visit', ngplus: 'New Game+', other: 'SpeedrunKit default for its story state' }
 
-/** One layout's map; the address names it (#b=biome&s=seed). */
+/** One layout's map; the address names it (#b=biome&s=seed), and for New Game+ the route to draw (&route=fragment). */
 export function StoryMapPage() {
-  const address = useHash()
+  const hash = new URLSearchParams(useHash())
+  const asked = hash.get('route')
+  hash.delete('route')
+  const address = hash.toString()
   const [open, setOpen] = useState<Opened | null>(null)
   const [problem, setProblem] = useState('')
   useEffect(() => {
@@ -31,6 +36,15 @@ export function StoryMapPage() {
       current = false
     }
   }, [address])
+  const routes = useMemo(() => routesOf(open?.layout.sun), [open])
+  const [chosen, setChosen] = useState<RouteOf | null>(null)
+  useEffect(() => setChosen(null), [address, asked])
+  const route = chosen ?? routes.find((r) => r === asked) ?? routes[0]
+  const shown = useMemo(() => open && along(open, route), [open, route])
+  const pickRoute = (next: RouteOf) => {
+    setChosen(next)
+    setHash(`${address}&route=${next}`)
+  }
   useEffect(() => {
     document.title = open ? `${open.layout.s} · ${open.biome.name} · Returnal story layouts` : 'Returnal story layouts'
   }, [open])
@@ -43,19 +57,24 @@ export function StoryMapPage() {
     >
       <div className="title">
         {open ? (
-          <Title open={open} />
+          <Title open={open}>{routes.length > 1 && <RoutePicker routes={routes} value={route} onPick={pickRoute} />}</Title>
         ) : (
           <>
             <span className="meta">{problem || 'Loading…'}</span> {problem && <a href={LIST_URL}>Back to the list</a>}
           </>
         )}
       </div>
-      {open && <StoryMap open={open} />}
+      {shown && <StoryMap open={shown} />}
     </Frame>
   )
 }
 
-function Title({ open: { biome, layout: l } }: { open: Opened }) {
+const ROUTE_NAMES: [RouteOf, string, string][] = [...TRIPS.map((t): [RouteOf, string, string] => [t.key, t.label, t.title]), ['boss', 'full route', "The list's route: through every stop the boss door or the exit needs"]]
+function RoutePicker({ routes, value, onPick }: { routes: RouteOf[]; value: RouteOf; onPick: (route: RouteOf) => void }) {
+  return <Toggle<RouteOf> label="Route" value={value} options={ROUTE_NAMES.filter(([key]) => routes.includes(key))} onPick={onPick} />
+}
+
+function Title({ open: { biome, layout: l }, children }: { open: Opened; children?: ReactNode }) {
   const speedrunKit = `["${biome.name}"] = { ${l.s} },`
   return (
     <>
@@ -63,6 +82,7 @@ function Title({ open: { biome, layout: l } }: { open: Opened }) {
       <span className={`badge${l.x ? ' def' : ''}`}>{BADGE[l.c]}</span>
       <span className="meta">{`${biome.name} · ${l.t}${l.v ? ` (${l.v})` : ''} · file ${l.f} #${l.i} · state ${l.st}${l.sf ? ` (${l.sf})` : ''}`}</span>
       <span className="spacer" />
+      {children}
       <CopyButton text={() => String(l.s)}>Copy seed</CopyButton>
       <CopyButton text={() => speedrunKit} title={speedrunKit}>
         Copy SpeedrunKit line
@@ -306,7 +326,7 @@ const Ground = memo(function Ground({ open, geo, hot, hover, onRoom }: GroundPro
           return (
             <g
               key={r.i}
-              className={`room${hot === r.i ? ' hot' : ''}`}
+              className={`room${hot === r.i ? ' hot' : ''}${geo.fragment?.room === r.i ? ' sun' : ''}`}
               opacity={(on ? 1 : 0.55) * (!r.real && r.area > 3.6e7 ? 0.6 : 1)}
               onPointerEnter={(e) => hover.over(e, <RoomTip open={open} geo={geo} i={r.i} />)}
               onPointerMove={hover.move}
@@ -392,6 +412,9 @@ const Marks = memo(function Marks({ open, geo, scale, layers, labels, hover }: M
           </g>
         )
       })}
+      {geo.fragment && (
+        <Mark of="sunface" x={on(geo.fragment.at)[0]} y={on(geo.fragment.at)[1]} size={near ? 24 : mid ? 20 : 16} />
+      )}
       {end(l.a, 'start')}
       {end(l.b, 'boss')}
       {mid &&
@@ -438,6 +461,7 @@ function RoomTip({ open, geo, i }: { open: Opened; geo: MapGeometry; i: number }
       <h3>{nick(name) || name}</h3>
       {nick(name) && <div className="dim">{name}</div>}
       <div className="dim">{`${roomType(open, i) || 'room'} · room ${i}${step >= 0 ? ` · route step ${step + 1}` : ''} · height ${fmt(Math.round(geo.rooms[i].z / 100))} m`}</div>
+      {geo.fragment?.room === i && <div>The sunface fragment's room</div>}
       {!geo.rooms[i].real && <div className="dim">No map mesh: drawn around its doors and pickups.</div>}
       {says && <div>{says.filter(Boolean).join(' · ')}</div>}
       {inMap.length > 0 && <div className="dim">{`In the room map: ${inMap.join(', ')}`}</div>}
@@ -484,6 +508,12 @@ function Legend({ open, layers, onLayers }: { open: Opened; layers: Set<string>;
         <Pic of="boss" />
         boss
       </div>
+      {open.layout.sun && (
+        <div className="key">
+          <Pic of="sunface" />
+          sunface fragment's spot
+        </div>
+      )}
       <div className="key">
         <i className="dotline" />
         route, in the order a run enters the rooms
@@ -569,6 +599,26 @@ function Numbers({ open }: { open: Opened }) {
   }
   return (
     <div className="stats">
+      {l.sun && (
+        <>
+          <h2 className="head">Sunface run</h2>
+          <Row label="To the fragment">{`${fmt(l.sun.to)} m`}</Row>
+          {TRIPS.map((t) => {
+            const m = metresOn(l.sun, t.key)
+            const rank = rankOn(l.sun, t.key)
+            return m === null ? null : (
+              <Row key={t.key} label={t.label[0].toUpperCase() + t.label.slice(1)}>
+                {`${fmt(m)} m${rank ? `, no. ${rank}` : ''}`}
+              </Row>
+            )
+          })}
+          <div className="other">
+            Metres of each whole trip, door to door. A number is its place among the 50 shortest that SpeedrunKit 0.18.0 draws from. The room is always there, but the game can remove the fragment
+            for the rest of the cycle.
+          </div>
+          <h2 className="head">Full route</h2>
+        </>
+      )}
       <Row label="Score">{fmt(k.score)}</Row>
       <Row label="Route rooms">{fmt(k.routeHops)}</Row>
       <Row label="Route metres">{fmt(k.routeMetres)}</Row>
@@ -600,7 +650,7 @@ function Numbers({ open }: { open: Opened }) {
           </div>
         </>
       )}
-      <h2 className="head">On the route / in the whole layout</h2>
+      <h2 className="head">{`On the ${l.sun ? 'full ' : ''}route / in the whole layout`}</h2>
       {countRows(k.route, k.layout).map(([label, text]) => (
         <Row key={label} label={label}>
           {text}

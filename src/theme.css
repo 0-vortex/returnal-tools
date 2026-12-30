@@ -30,7 +30,7 @@ h1, h2, h3 { font-stretch: 125%; }
 
 /* ---- the bar on every tool's page */
 .bar { position: relative; flex: none; display: flex; align-items: center; gap: 0 28px; min-height: 56px; padding: 0 max(20px, env(safe-area-inset-left)); background: var(--night); border-bottom: 1px solid var(--edge); font-size: 15px; }
-.bar .to-index { display: flex; align-items: center; gap: 10px; color: var(--visor); text-decoration: none; font-weight: 500; font-stretch: 125%; }
+.bar .to-index { display: flex; align-items: center; gap: 10px; min-height: 32px; color: var(--visor); text-decoration: none; font-weight: 500; font-stretch: 125%; }
 .bar .to-index img { display: block; width: 148px; height: auto; }
 .bar .across { display: flex; align-self: stretch; gap: 4px; }
 .bar .across a { display: flex; align-items: center; padding: 3px 14px 0; border-bottom: 3px solid transparent; color: var(--mist); text-decoration: none; font-weight: 500; white-space: nowrap; }

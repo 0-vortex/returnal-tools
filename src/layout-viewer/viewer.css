@@ -178,8 +178,23 @@ tr.group span { margin-left: 8px; color: var(--mist); font-size: 14px; font-weig
 svg text { font-family: inherit; }
 .stepno { font-size: 10.5px; font-weight: 800; fill: #16180a; pointer-events: none; }
 
+/* every category stays in sight: closer together first, then on a second line */
+@media (min-width: 760.02px) and (max-width: 1500px) {
+  .sets { flex-wrap: wrap; margin-left: -6px; }
+  .sets button { padding-inline: 6px; }
+}
+/* the picks share one line and scroll sideways in it, so another pick doesn't push the list down */
+.picks { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (min-width: 1200px) {
+  .chips:has(.picks) { flex-wrap: nowrap; }
+  .chips:has(.picks) > * { flex-shrink: 0; }
+  .chips > .picks { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; padding: 3px; margin: -3px; overflow-x: auto; scrollbar-width: none; }
+  .picks .chip { flex: none; }
+}
+
 /* ---- narrow windows: the numbers go under the map */
 @media (max-width: 760px) {
+  .seg { flex-wrap: wrap; row-gap: 4px; max-width: 100%; }
   .masthead { padding: 20px 16px 0; gap: 0 20px; }
   .masthead h1 { font-size: 24px; }
   .masthead .seg { margin: 4px 0 12px; }

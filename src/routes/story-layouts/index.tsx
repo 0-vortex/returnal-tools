@@ -16,7 +16,7 @@ export const Route = createFileRoute('/story-layouts/')({
     seo({
       path: 'story-layouts/',
       title: 'Returnal story layouts',
-      description: 'All 1,492 story layouts of the six biomes. Filter by route, rooms and pickups, and open any one as a map.',
+      description: '2,262 story layouts of the six biomes, New Game+ included. Filter by route, rooms and pickups, and open any one as a map.',
       card,
       cardAlt: 'A hologram scene from Returnal, under the logo and the words Story layouts',
     }),
