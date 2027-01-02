@@ -8,6 +8,8 @@ export const TOOLS = [
   { key: 'tower', name: 'Tower layouts', href: `${BASE}tower-layouts/` },
 ] as const
 export type Tool = (typeof TOOLS)[number]['key']
+/** Not a tool, so it has no door on the index: the bar and the index's footer lead to it. */
+export const AI_USAGE = { key: 'ai-usage', name: 'AI usage', href: `${BASE}ai-usage/` } as const
 
 /** A Returnal parasite, our own drawing: it latches onto the suit and changes how the game plays, as a mod does. */
 function Parasite() {
@@ -50,7 +52,7 @@ export function Elsewhere() {
 }
 
 /** The top of every page but the index: the way back to it, across to the tools, and elsewhere. */
-export function SiteBar({ here, children }: { here?: Tool; children?: ReactNode }) {
+export function SiteBar({ here, children }: { here?: Tool | typeof AI_USAGE.key; children?: ReactNode }) {
   return (
     <header className="bar">
       {/* not a #link: the visualisers keep their filters in the address after # */}
@@ -61,8 +63,8 @@ export function SiteBar({ here, children }: { here?: Tool; children?: ReactNode 
         <img src={logo} alt="Returnal" width={480} height={52} />
         tools
       </a>
-      <nav className="across" aria-label="Tools">
-        {TOOLS.map((t) => (
+      <nav className="across" aria-label="Pages">
+        {[...TOOLS, AI_USAGE].map((t) => (
           <a key={t.key} href={t.href} aria-current={t.key === here ? 'page' : undefined}>
             {t.name}
           </a>

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**returnal-tools**: a static site with an index page and three tools: the save editor (`/save-editor/`), the story layouts (`/story-layouts/`) and the Tower layouts (`/tower-layouts/`). Every page links back to the index as "Returnal tools". The save editor's target is a full-unlock save with the pre-order suit on PS5, with the PC build as the testbed. Statically prerendered TanStack Start app on GitHub Pages.
+**returnal-tools**: a static site with an index page and three tools: the save editor (`/save-editor/`), the story layouts (`/story-layouts/`) and the Tower layouts (`/tower-layouts/`), plus a page on the AI usage behind them and its token cost (`/ai-usage/`). Every page links back to the index as "Returnal tools". The save editor's target is a full-unlock save with the pre-order suit on PS5, with the PC build as the testbed. Statically prerendered TanStack Start app on GitHub Pages.
 
 ## Repository
 
@@ -16,10 +16,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Layout
 
 - `src/lib/save/`: save format and editing. Keep it free of Node and DOM-only APIs beyond `Uint8Array`/`DataView`.
-- `src/routes/`: one folder per tool. `_site` holds the index, the save editor and the 404 page with their stylesheet; the visualisers load only their own.
+- `src/routes/`: one folder per tool. `_site` holds the index, the save editor, the AI usage and the 404 page with their stylesheet; the visualisers load only their own.
 - `src/story-layouts/`, `src/tower-layouts/`: the two visualisers, each with its pages, model, styles and data. Keep them apart: what both need (room drawing, list controls, table) is in `src/layout-viewer/`.
 - The visualisers' data is generated JSON in each one's `data/`, fetched by a `?url` import, so its address changes with its content. Their filters and layout live in the address after `#`; the pages are drawn in the browser (`ssr: false`).
 - New Game+ in the story list is SpeedrunKit 0.18.0's sunface run: the 50 shortest layouts of each of its 20 lists (`srk_sunface_layouts.lua`), with their ranks, metres and rooms per trip in `sun`. When SpeedrunKit's lists change, these change with them. Say that the map marks the fragment's room and spot, never that the fragment is there: the game can remove it.
+- `src/ai-usage/`: the AI usage page. `data/cost.json` is its only source: a row per day, session, category, model and rate, written by the user's `/returnal-cost` skill, never by hand. Days before its last update stay as they were counted. It is public: no folders, ids or names in it, and only the titles the page lists.
 - `src/theme.css`: colours, type and the top bar (`src/components/SiteBar.tsx`) of every page. `styles.css` and `viewer.css` build on it: use its variables, not new colours.
 - `src/lib/seo.ts`: each page's title, description and embed, with its 1200x630 card from `src/press/`. `src/lib/site.ts` holds the site's address: change it there if a domain is added.
 - `vite.finish.ts`: the build's last step: each page's Content-Security-Policy (a `<meta>` tag, since GitHub Pages can't send headers), `404.html` and the sitemap. A new outside host (fonts, images, requests) has to be allowed there, and only a build shows a violation: the dev server has no policy.

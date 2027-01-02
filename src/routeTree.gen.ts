@@ -18,6 +18,7 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as TowerLayoutsMapRouteImport } from './routes/tower-layouts/map'
 import { Route as StoryLayoutsMapRouteImport } from './routes/story-layouts/map'
 import { Route as SiteSaveEditorRouteImport } from './routes/_site/save-editor'
+import { Route as SiteAiUsageRouteImport } from './routes/_site/ai-usage'
 import { Route as Site404RouteImport } from './routes/_site/404'
 
 const SiteRoute = SiteRouteImport.update({
@@ -64,6 +65,11 @@ const SiteSaveEditorRoute = SiteSaveEditorRouteImport.update({
   path: '/save-editor',
   getParentRoute: () => SiteRoute,
 } as any)
+const SiteAiUsageRoute = SiteAiUsageRouteImport.update({
+  id: '/ai-usage',
+  path: '/ai-usage',
+  getParentRoute: () => SiteRoute,
+} as any)
 const Site404Route = Site404RouteImport.update({
   id: '/404',
   path: '/404',
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/tower-layouts': typeof TowerLayoutsRouteRouteWithChildren
   '/': typeof SiteIndexRoute
   '/404': typeof Site404Route
+  '/ai-usage': typeof SiteAiUsageRoute
   '/save-editor': typeof SiteSaveEditorRoute
   '/story-layouts/map': typeof StoryLayoutsMapRoute
   '/tower-layouts/map': typeof TowerLayoutsMapRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/404': typeof Site404Route
+  '/ai-usage': typeof SiteAiUsageRoute
   '/save-editor': typeof SiteSaveEditorRoute
   '/story-layouts/map': typeof StoryLayoutsMapRoute
   '/tower-layouts/map': typeof TowerLayoutsMapRoute
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/tower-layouts': typeof TowerLayoutsRouteRouteWithChildren
   '/_site': typeof SiteRouteWithChildren
   '/_site/404': typeof Site404Route
+  '/_site/ai-usage': typeof SiteAiUsageRoute
   '/_site/save-editor': typeof SiteSaveEditorRoute
   '/story-layouts/map': typeof StoryLayoutsMapRoute
   '/tower-layouts/map': typeof TowerLayoutsMapRoute
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/tower-layouts'
     | '/'
     | '/404'
+    | '/ai-usage'
     | '/save-editor'
     | '/story-layouts/map'
     | '/tower-layouts/map'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/404'
+    | '/ai-usage'
     | '/save-editor'
     | '/story-layouts/map'
     | '/tower-layouts/map'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/tower-layouts'
     | '/_site'
     | '/_site/404'
+    | '/_site/ai-usage'
     | '/_site/save-editor'
     | '/story-layouts/map'
     | '/tower-layouts/map'
@@ -209,6 +221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteSaveEditorRouteImport
       parentRoute: typeof SiteRoute
     }
+    '/_site/ai-usage': {
+      id: '/_site/ai-usage'
+      path: '/ai-usage'
+      fullPath: '/ai-usage'
+      preLoaderRoute: typeof SiteAiUsageRouteImport
+      parentRoute: typeof SiteRoute
+    }
     '/_site/404': {
       id: '/_site/404'
       path: '/404'
@@ -247,12 +266,14 @@ const TowerLayoutsRouteRouteWithChildren =
 
 interface SiteRouteChildren {
   Site404Route: typeof Site404Route
+  SiteAiUsageRoute: typeof SiteAiUsageRoute
   SiteSaveEditorRoute: typeof SiteSaveEditorRoute
   SiteIndexRoute: typeof SiteIndexRoute
 }
 
 const SiteRouteChildren: SiteRouteChildren = {
   Site404Route: Site404Route,
+  SiteAiUsageRoute: SiteAiUsageRoute,
   SiteSaveEditorRoute: SiteSaveEditorRoute,
   SiteIndexRoute: SiteIndexRoute,
 }

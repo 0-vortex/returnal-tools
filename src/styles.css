@@ -184,6 +184,53 @@ code { font: 0.92em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 .fnote { margin: 0 0 8px; max-width: 72ch; color: var(--hot); font-size: 13px; font-weight: 600; }
 tr.cur td { background: var(--card); }
 
+/* ---- AI usage: one colour per tool, in the order the record lists them */
+.tool0 { fill: var(--glyph); background: var(--glyph); }
+.tool1 { fill: var(--hostile); background: var(--hostile); }
+.tool2 { fill: var(--suit); background: var(--suit); }
+.tool3 { fill: var(--visor); background: var(--visor); }
+.costs .hero::before { background: linear-gradient(90deg, var(--night) 26%, #0b141b66 62%, #0b141b33), linear-gradient(0deg, var(--night), transparent 32%), url("./press/forest-2560.webp") 50% 40% / cover no-repeat; }
+.costs h2 { margin-bottom: 18px; }
+.costs .kpis { align-items: end; }
+.costs .whole b { font-size: clamp(44px, 6vw, 68px); line-height: 1.05; }
+.costs .kpi b { font-variant-numeric: normal; }
+.key { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.key i { flex: none; width: 10px; height: 10px; border-radius: 2px; }
+.spendhead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 28px; }
+.reading { margin: 0; font-variant-numeric: tabular-nums; }
+.reading > b { font-size: 26px; font-weight: 600; margin-right: 8px; }
+.reading > span { display: flex; flex-wrap: wrap; gap: 2px 20px; min-height: 25px; color: var(--mist); font-size: 15px; }
+.units { display: flex; gap: 8px; }
+.units button { min-width: 84px; }
+.units button[aria-pressed="true"] { background: var(--suit); border-color: var(--suit); color: var(--on-suit); }
+.plot { position: relative; height: 270px; margin: 34px 0 40px; }
+.plot .grid { position: absolute; inset: 0; overflow: visible; }
+.grid line { stroke: var(--edge); }
+.grid text { fill: var(--mist); font-size: 13px; font-variant-numeric: tabular-nums; }
+.cols { position: absolute; inset: 0 0 0 64px; display: flex; }
+.col { position: relative; flex: 1 1 0; display: flex; justify-content: center; }
+.col svg { max-width: 24px; width: 70%; }
+.col rect { stroke: var(--slate); stroke-width: 2px; paint-order: stroke; }
+.col.now { background: linear-gradient(0deg, var(--raised), transparent); }
+.col span { position: absolute; top: calc(100% + 8px); left: 50%; translate: -50%; color: var(--mist); font-size: 13px; white-space: nowrap; }
+/* its height stays when the days become weeks */
+.spendtable { height: 320px; overflow: auto; }
+.figures th, .figures td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.figures th:first-child, .figures .text { text-align: left; }
+.figures tbody th { color: var(--visor); font-size: inherit; font-weight: 500; }
+.figures tbody th .small { font-weight: 400; }
+.figures tfoot th, .figures tfoot td { border-bottom: 0; color: var(--visor); font-weight: 600; }
+.figures .bars { width: 46%; }
+.share { display: block; margin-top: 6px; }
+.share rect { stroke: var(--night); stroke-width: 2px; }
+@media (max-width: 760px) {
+  .costs .hero::before { background: linear-gradient(0deg, var(--night) 8%, #0b141bd9 45%, #0b141b80), url("./press/forest-1280.webp") 60% 0 / cover; }
+  .plot { height: 220px; }
+  .cols { left: 52px; }
+  .col .wide { display: none; }
+  .figures .bars { width: 30%; }
+}
+
 /* ---- the index: key art, then a door per tool that lights up and opens under the pointer */
 .index { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: minmax(300px, 1fr) minmax(300px, 46vh) auto; }
 .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -215,7 +262,7 @@ tr.cur td { background: var(--card); }
 .doors a:hover .label, .doors a:focus-visible .label { min-height: 0; padding-top: clamp(18px, 1.8vw, 24px); background: var(--suit); color: var(--on-suit); }
 .doors a:hover .label > span, .doors a:focus-visible .label > span { color: var(--on-suit); }
 .doors a:focus-visible { outline-offset: -4px; }
-.who { padding: 14px max(5vw, 20px) 16px; color: var(--mist); font-size: 14px; }
+.who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 28px; padding: 14px max(5vw, 20px) 16px; color: var(--mist); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .doors a, .doors .art { transition: none; } }
 @media (max-width: 760px) {
   .index { grid-template-rows: minmax(270px, 38vh) auto auto; }

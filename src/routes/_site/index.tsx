@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Elsewhere, TOOLS, type Tool } from '~/components/SiteBar'
+import { AI_USAGE, Elsewhere, TOOLS, type Tool } from '~/components/SiteBar'
 import { seo } from '~/lib/seo'
 import burningSky from '~/press/burning-sky-1600.webp'
 import burningSkySmall from '~/press/burning-sky-900.webp'
@@ -57,7 +57,8 @@ function Home() {
         })}
       </nav>
       <footer className="who">
-        Made by fans, not affiliated with Housemarque or Sony Interactive Entertainment. Logo and pictures (captured on PS5) are theirs, from the Returnal press kit.
+        Made by fans, not affiliated with Housemarque or Sony Interactive Entertainment. Logo and pictures (captured on PS5) are theirs, from the Returnal press kit.{' '}
+        <a href={AI_USAGE.href}>AI usage and token cost of these tools</a>
       </footer>
     </main>
   )
