@@ -5,6 +5,7 @@ Fan-made tools for Returnal on PC, in the browser: https://0-vortex.github.io/re
 - **[Save editor](https://0-vortex.github.io/returnal-tools/save-editor/):** open a save, edit it, download the result. Saves never leave the browser.
 - **[Story layouts](https://0-vortex.github.io/returnal-tools/story-layouts/):** the layouts of the six story biomes, filtered by route and drawn as maps. New Game+ has the shortest layouts for collecting the sunface fragments, the ones SpeedrunKit 0.18.0 draws from.
 - **[Tower layouts](https://0-vortex.github.io/returnal-tools/tower-layouts/):** the climbs of the Tower of Sisyphus, with room ratings.
+- **[Session cost](https://0-vortex.github.io/returnal-tools/session-cost/):** what the AI sessions behind these tools and the mods would have cost at API prices.
 
 Not affiliated with Housemarque or Sony Interactive Entertainment. No game files are included. The logo and pictures in `src/press/` belong to Housemarque and Sony Interactive Entertainment and come from the Returnal press kit.
 
@@ -64,9 +65,10 @@ The site keeps results per browser. Copy them here once they're confirmed.
 
 ## Layout
 
-- `src/routes/`: `_site` (the index with the three buttons, `save-editor`, `404`), `story-layouts` and `tower-layouts` (each a list and a `map`)
+- `src/routes/`: `_site` (the index with the three buttons, `save-editor`, `session-cost`, `404`), `story-layouts` and `tower-layouts` (each a list and a `map`)
 - `src/story-layouts/`: the story visualiser: list, map, styles and its data
 - `src/tower-layouts/`: the Tower visualiser: list, climb, ratings, styles and its data
+- `src/session-cost/`: the session cost page, and the record it adds up (`data/cost.json`)
 - `vite.finish.ts`: the build's last step: each page's Content-Security-Policy, `404.html` and the sitemap
 - `src/theme.css`: the look every page shares: colours, type, the top bar. `src/press/`: web versions of the press kit's logo and screenshots
 - `src/layout-viewer/`: what the two share: room drawing, list controls, table, nicknames

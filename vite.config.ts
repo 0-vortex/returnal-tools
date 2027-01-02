@@ -19,7 +19,7 @@ export default defineConfig({
         enabled: true,
         crawlLinks: true,
       },
-      pages: ['/', '/save-editor/', '/story-layouts/', '/story-layouts/map/', '/tower-layouts/', '/tower-layouts/map/', '/404/'].map((path) => ({ path })),
+      pages: ['/', '/save-editor/', '/story-layouts/', '/story-layouts/map/', '/tower-layouts/', '/tower-layouts/map/', '/session-cost/', '/404/'].map((path) => ({ path })),
     }),
     viteReact(),
     finishSite(base),

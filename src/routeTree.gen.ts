@@ -17,6 +17,7 @@ import { Route as StoryLayoutsIndexRouteImport } from './routes/story-layouts/in
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as TowerLayoutsMapRouteImport } from './routes/tower-layouts/map'
 import { Route as StoryLayoutsMapRouteImport } from './routes/story-layouts/map'
+import { Route as SiteSessionCostRouteImport } from './routes/_site/session-cost'
 import { Route as SiteSaveEditorRouteImport } from './routes/_site/save-editor'
 import { Route as Site404RouteImport } from './routes/_site/404'
 
@@ -59,6 +60,11 @@ const StoryLayoutsMapRoute = StoryLayoutsMapRouteImport.update({
   path: '/map',
   getParentRoute: () => StoryLayoutsRouteRoute,
 } as any)
+const SiteSessionCostRoute = SiteSessionCostRouteImport.update({
+  id: '/session-cost',
+  path: '/session-cost',
+  getParentRoute: () => SiteRoute,
+} as any)
 const SiteSaveEditorRoute = SiteSaveEditorRouteImport.update({
   id: '/save-editor',
   path: '/save-editor',
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/404': typeof Site404Route
   '/save-editor': typeof SiteSaveEditorRoute
+  '/session-cost': typeof SiteSessionCostRoute
   '/story-layouts/map': typeof StoryLayoutsMapRoute
   '/tower-layouts/map': typeof TowerLayoutsMapRoute
   '/story-layouts/': typeof StoryLayoutsIndexRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/404': typeof Site404Route
   '/save-editor': typeof SiteSaveEditorRoute
+  '/session-cost': typeof SiteSessionCostRoute
   '/story-layouts/map': typeof StoryLayoutsMapRoute
   '/tower-layouts/map': typeof TowerLayoutsMapRoute
   '/': typeof SiteIndexRoute
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/_site': typeof SiteRouteWithChildren
   '/_site/404': typeof Site404Route
   '/_site/save-editor': typeof SiteSaveEditorRoute
+  '/_site/session-cost': typeof SiteSessionCostRoute
   '/story-layouts/map': typeof StoryLayoutsMapRoute
   '/tower-layouts/map': typeof TowerLayoutsMapRoute
   '/_site/': typeof SiteIndexRoute
@@ -111,6 +120,7 @@ export interface FileRouteTypes {
     | '/'
     | '/404'
     | '/save-editor'
+    | '/session-cost'
     | '/story-layouts/map'
     | '/tower-layouts/map'
     | '/story-layouts/'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
   to:
     | '/404'
     | '/save-editor'
+    | '/session-cost'
     | '/story-layouts/map'
     | '/tower-layouts/map'
     | '/'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/_site'
     | '/_site/404'
     | '/_site/save-editor'
+    | '/_site/session-cost'
     | '/story-layouts/map'
     | '/tower-layouts/map'
     | '/_site/'
@@ -202,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoryLayoutsMapRouteImport
       parentRoute: typeof StoryLayoutsRouteRoute
     }
+    '/_site/session-cost': {
+      id: '/_site/session-cost'
+      path: '/session-cost'
+      fullPath: '/session-cost'
+      preLoaderRoute: typeof SiteSessionCostRouteImport
+      parentRoute: typeof SiteRoute
+    }
     '/_site/save-editor': {
       id: '/_site/save-editor'
       path: '/save-editor'
@@ -248,12 +267,14 @@ const TowerLayoutsRouteRouteWithChildren =
 interface SiteRouteChildren {
   Site404Route: typeof Site404Route
   SiteSaveEditorRoute: typeof SiteSaveEditorRoute
+  SiteSessionCostRoute: typeof SiteSessionCostRoute
   SiteIndexRoute: typeof SiteIndexRoute
 }
 
 const SiteRouteChildren: SiteRouteChildren = {
   Site404Route: Site404Route,
   SiteSaveEditorRoute: SiteSaveEditorRoute,
+  SiteSessionCostRoute: SiteSessionCostRoute,
   SiteIndexRoute: SiteIndexRoute,
 }
 
