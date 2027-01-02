@@ -65,16 +65,16 @@ const price = (p: number) => `$${Number.isInteger(p) ? p : p.toFixed(Math.max(2,
 
 const SOURCES: Record<string, string> = { Claude: 'Anthropic', ChatGPT: 'OpenAI' }
 
-export function SessionCostPage() {
+export function AiUsagePage() {
   return (
     <>
-      <SiteBar here="cost" />
+      <SiteBar here="ai-usage" />
       <main tabIndex={-1} className="costs">
         <div className="band hero">
           <div className="wrap">
             <div className="top">
               <div>
-                <h1>Returnal session cost</h1>
+                <h1>Returnal AI usage and token cost</h1>
                 <p className="lede">What these tokens would have cost at API prices. Sessions used max/ultra subscriptions.</p>
               </div>
               <div className="kpis">
@@ -103,14 +103,14 @@ export function SessionCostPage() {
 
         <section className="band alt">
           <div className="wrap">
-            <h2>Cost over time</h2>
+            <h2>Token cost over time</h2>
             <SpendChart />
           </div>
         </section>
 
         <section className="band">
           <div className="wrap">
-            <h2>By category</h2>
+            <h2>Token cost by category</h2>
             <table className="figures">
               <thead>
                 <tr>
@@ -142,7 +142,7 @@ export function SessionCostPage() {
 
         <section className="band alt">
           <div className="wrap">
-            <h2>By model</h2>
+            <h2>Token usage and cost by model</h2>
             <div className="scroll" tabIndex={0} role="region" aria-label="Tokens and cost by model">
               <table className="figures">
                 <thead>
@@ -181,7 +181,7 @@ export function SessionCostPage() {
 
         <section className="band">
           <div className="wrap">
-            <h2>Most expensive sessions</h2>
+            <h2>Most expensive AI sessions</h2>
             <div className="scroll" tabIndex={0} role="region" aria-label="Most expensive sessions">
               <table className="figures">
                 <thead>
@@ -224,7 +224,7 @@ export function SessionCostPage() {
 
         <section className="band alt">
           <div className="wrap">
-            <h2>Prices used</h2>
+            <h2>API prices used</h2>
             <div className="sub">
               <p>
                 Dollars per million tokens, from{' '}

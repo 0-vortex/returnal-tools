@@ -184,7 +184,7 @@ code { font: 0.92em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 .fnote { margin: 0 0 8px; max-width: 72ch; color: var(--hot); font-size: 13px; font-weight: 600; }
 tr.cur td { background: var(--card); }
 
-/* ---- the session cost: one colour per tool, in the order the record lists them */
+/* ---- AI usage: one colour per tool, in the order the record lists them */
 .tool0 { fill: var(--glyph); background: var(--glyph); }
 .tool1 { fill: var(--hostile); background: var(--hostile); }
 .tool2 { fill: var(--suit); background: var(--suit); }
