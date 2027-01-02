@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.3.0](https://github.com/0-vortex/returnal-tools/compare/v1.2.0...v1.3.0) (2027-01-02)
+
+### 🍕 Features
+
+* AI usage and token cost page ([#1](https://github.com/0-vortex/returnal-tools/issues/1)) ([45fe9cb](https://github.com/0-vortex/returnal-tools/commit/45fe9cb82ec31b132f9d25305067fbb2199d150e))
+
 ## [1.2.0](https://github.com/0-vortex/returnal-tools/compare/v1.1.1...v1.2.0) (2026-12-30)
 
 ### 🍕 Features
